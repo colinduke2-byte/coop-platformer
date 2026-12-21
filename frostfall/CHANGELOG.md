@@ -3,6 +3,16 @@
 The first version (stages 1-8) was the core game: village, forest and crypt, melee / bow / magic / shout,
 skills, inventory, 3 NPCs, 2 quests, one boss, save/load, sound. This list covers everything added on top of it.
 
+## Full code review
+Five reviewers read all of the code; about 80 problems were fixed. What needs a decision is in `docs/REVIEW_BACKLOG.md`.
+- **Saves:** autosaves always go to the slot you are playing, whatever the SLOT row shows; saving over another character asks first; an imported save loads at once; a rescued game goes back to its own slot; random gear you no longer own is no longer kept in the save.
+- **Quests that could get stuck for good:** The Frostsworn Jarl, The Pale Alpha, The Restless Barrows, Prints in the Glass, the Shardmother, The Unfinished Verse, The Lantern Thief, found letters and maps read in a town, satchel and pilgrim contracts, and delves with two rune-plate rooms. Saves already stuck mostly repair themselves.
+- **Shops:** charts and rumours bought in a town are about the land outside; saying no to a side quest still opens the shop; reforging gives back a gem that no longer fits; the enchanter no longer charges for a weaker or repeated enchant; Kragnar's Core cannot be sold before the Emberforge is lit.
+- **Second game in one session:** CONTINUE could start a new game, the intro could hang, and the HUD could crash with bar numbers on.
+- **Combat:** area attacks hit everyone in them; a dead Spirit Wolf no longer breaks the game; Boss Rush helpers leave with their boss; Cinderstep stops at walls and gates.
+- **Numbers and gear:** Vampiric 8% -> 4% (what its text says); health on shields, and speed and stealth on charms, now work; one weapon can no longer be held in both hands.
+- **Menus and map:** eleven tiles have map colours, the wheel zooms the map, the touch pause button closes shops, markers skip foes and herbs already taken.
+
 ## World sweep, playtest and menus
 - **Broken houses fixed:** hamlet houses in every region had roof and wall pieces erased by scattered barrels. Buildings are now protected while the world is built. A new check builds all 97 maps on 6 seeds; it found 287 faults before the fix and finds none now.
 - **Other map fixes:**

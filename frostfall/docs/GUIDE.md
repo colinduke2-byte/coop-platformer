@@ -98,7 +98,7 @@ A large open land of forest, ruins, camps, dens, standing stones, hamlets, watch
 - **The Hollow Arena**: wave challenges for gold and trophies.
 
 ### The nine other regions
-Three open as the story progresses (see section 6). **The Weeping Fens, the Stormcrown Highlands and the Glasswood can be walked to from the start**: the roads leave the Hollow Reach at its south-west, north-east and south. The Underdeep is entered by the Deep Stair in the Ashen Peaks. They are dangerous. Go when you are ready.
+Three open as the story progresses (see section 6). **The Weeping Fens, the Stormcrown Highlands, the Glasswood, the Embergreen Vale and the Sunscorch can be walked to from the start**: the roads to the first three leave the Hollow Reach at its south-west, north-east and south. The Underdeep is entered by the Deep Stair in the Ashen Peaks. They are dangerous. Go when you are ready.
 
 | Region | What it is like |
 |---|---|

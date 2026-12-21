@@ -50,18 +50,18 @@ See `docs/EMBERHOLD.md`, `docs/CHAPTER3.md`, `docs/world_map.png`, `docs/creatur
 | I / O / M / Esc | Pack and perks / journal / map / pause menu |
 | Mouse (option) | click = sword, right-click = bow, middle = spell, wheel = swap, aims at the pointer |
 | Touch | on-screen stick and buttons on touch devices |
-| Gamepad (on a phone held upright, the picture turns sideways while the controller is in use; Pause > System > Rotate view) | left stick / d-pad move, A roll, X sword, Y bow, B interact, RB spell, LB swap, RT shout, LT sneak, L3 block, R3 lock-on, Back swaps shout, Start pause (the map is a tab in the pause menu); right stick up = heavy attack, down = switch arrows, left / right = health / mana potion. Any layout (8BitDo in X-input, Switch or D-input mode) can be re-learned in **Pause > System > Controller** |
+| Gamepad (on a phone held upright, the picture turns sideways while the controller is in use; Pause > System > Rotate view) | left stick move, A roll, B interact, X sword, Y bow, LB block, RB heavy attack, LT sneak, RT shout, R3 lock-on, Back swaps shout, Start pause; d-pad up = cast, down = swap spell, left = switch arrows, right = stamina potion; right stick left / right = health / mana potion. A CLASSIC layout is in the same menu. Any layout (8BitDo in X-input, Switch or D-input mode) can be re-learned in **Pause > System > Controller** |
 
 All keyboard keys can be rebound in **Pause > System > Controls**.
 
 ## Systems at a glance
 
 * **Combat**: sword combo, shields (block / parry), two-handed and dual-wield, bow with charge and recoverable arrows,
-  spells (incl. Ember Nova, Glacier Spear, Cinderstep, Hearthcall), shouts, crossbows and warhammers, gem and rune sockets, enchantments, elemental weaknesses, enemy telegraphs, crowd tactics, 35 enemy types, 9 bosses.
+  spells (incl. Ember Nova, Glacier Spear, Cinderstep, Hearthcall), shouts, crossbows and warhammers, gem and rune sockets, enchantments, elemental weaknesses, enemy telegraphs, crowd tactics, dozens of enemy types and bosses.
 * **Progression**: 5 skills that level by use (Archery, One-Handed, Destruction, Restoration, Sneak), character level,
-  15 perks, attribute choices, forge upgrades, alchemy, lockpicking, pickpocketing, shops, a hireable follower, Emberforged masterwork crafting.
+  30 perks, attribute choices, forge upgrades, alchemy, lockpicking, pickpocketing, shops, a hireable follower, Emberforged masterwork crafting.
 * **Story**: three chapters, dozens of quests with real choices (the Frostheart, Asta's locket, Grimfang, the Ember Crown), faction reputation, recruitable companions (Ragna, Pell), 36 endings.
-* **Life in the wild**: ice fishing, campfire cooking with meal buffs, treasure maps, a frost hound companion, the Hollow Arena wave challenge, 26 trophies, hares/foxes/bears/lynx/boar and a real dragon.
+* **Life in the wild**: ice fishing, campfire cooking with meal buffs, treasure maps, a frost hound companion, the Hollow Arena wave challenge, 49 feats, hares/foxes/bears/lynx/boar and a real dragon.
 * **Arena Mode** (title screen): quick play with six fixed heroes or your own, five modes (Survival, Boon Trial, Gauntlet, Boss Rush, Daily), four rooms, orbs, combo and wave twists. Never touches your save.
 * **UX**: quest tracking with map/HUD markers, one-time tooltips, filterable inventory, fog-of-war map, lore and bestiary,
   3 save slots with backups and mid-boss saves, difficulty, screen-shake and flash options, integer scaling.
