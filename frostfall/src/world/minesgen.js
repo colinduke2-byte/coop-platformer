@@ -34,6 +34,7 @@ export function buildMines(seed, floor, o = {}) {
     rooms.push(room);
     prevX = room.cx; y = ry - 3;
   }
+  { let traps = 0; for (const r of rooms) if (r.kind === 'trap' && traps++) r.kind = 'treasure'; }      // the scene holds one rune puzzle per map
   g.dress('crypt');
   // ore seams in the walls: rough rock and the odd glowing vein
   for (let k = 0; k < 40; k++) { const x = 2 + Math.floor(R() * (W - 4)), yy = 2 + Math.floor(R() * (H - 4)); if (g.t[yy][x] === TILE.CWALL) g.t[yy][x] = TILE.ROCK; }

@@ -73,7 +73,7 @@ QUESTS.hartking = {
 QUESTS.glimmers = {
   title: 'Too Many Lights', giver: 'Kestrel the hunter',
   desc: 'The glimmerkin used to be shy. Now they swarm the lantern roads and spit light at anyone who carries a torch. Kestrel will pay for every eight you put out.',
-  short: (q) => (q.status === 'ready' ? 'Tell Kestrel' : `Glimmerkin ${Math.min(killsSince(q, 'glimmerkin'), 8)}/8`),
+  short: (q) => (killsSince(q, 'glimmerkin') >= 8 ? 'Tell Kestrel' : `Glimmerkin ${Math.min(killsSince(q, 'glimmerkin'), 8)}/8`),
   objectives: (q) => [{ t: `Put out glimmerkin (${Math.min(killsSince(q, 'glimmerkin'), 8)}/8)`, done: killsSince(q, 'glimmerkin') >= 8 || q.status === 'done' }, { t: 'Tell Kestrel', done: q.status === 'done' }],
 };
 QUESTS.bloom = {
@@ -89,7 +89,7 @@ QUESTS.moonlit = {
   objectives: (q) => [{ t: `Gather moonpetals at night (${Math.min(count('moonpetal'), 3)}/3)`, done: count('moonpetal') >= 3 || q.status === 'done' }, { t: 'Bring them to the Moon-Reader (after dark)', done: q.status === 'done' }],
 };
 TARGETS.hartking = () => { const p = poiOf('glasswood', S.flags.hartKingDead ? 'lanternglade' : 'hartspire'); return p ? { map: 'glasswood', x: p.x, y: p.y + 2 } : null; };
-TARGETS.glimmers = (q) => (q?.status !== 'ready' && huntTarget('glasswood', 'glimmerkin')) || target('glasswood', 'lanternglade')();   // WQ5
+TARGETS.glimmers = (q) => (killsSince(q || {}, 'glimmerkin') < 8 && huntTarget('glasswood', 'glimmerkin')) || target('glasswood', 'lanternglade')();   // WQ5
 TARGETS.bloom = () => (count('glass_bloom') >= 5 ? target('glasswood', 'lanternglade')() : gatherTarget('glasswood', 'glass_bloom') || target('glasswood', 'glimmerpool')());
 TARGETS.moonlit = () => (count('moonpetal') >= 3 ? target('glasswood', 'lanternglade')() : gatherTarget('reach', 'moonpetal'));   // WQ5: the Reach's moonpetals bloom after dark
 
@@ -167,7 +167,7 @@ QUESTS.lodecolossus = {
 QUESTS.weavers = {
   title: 'Silk and Teeth', giver: 'Tallow the scout',
   desc: 'The cave weavers have strung the east tunnels with silk, and the silk is full of people. Tallow will pay for every eight you cut down.',
-  short: (q) => (q.status === 'ready' ? 'Tell Tallow' : `Cave weavers ${Math.min(killsSince(q, 'caveweaver'), 8)}/8`),
+  short: (q) => (killsSince(q, 'caveweaver') >= 8 ? 'Tell Tallow' : `Cave weavers ${Math.min(killsSince(q, 'caveweaver'), 8)}/8`),
   objectives: (q) => [{ t: `Slay cave weavers (${Math.min(killsSince(q, 'caveweaver'), 8)}/8)`, done: killsSince(q, 'caveweaver') >= 8 || q.status === 'done' }, { t: 'Tell Tallow', done: q.status === 'done' }],
 };
 QUESTS.glowcaps = {
@@ -177,7 +177,7 @@ QUESTS.glowcaps = {
   objectives: (q) => [{ t: `Gather glowcaps (${Math.min(count('glowcap'), 5)}/5)`, done: count('glowcap') >= 5 || q.status === 'done' }, { t: 'Bring them to Morel', done: q.status === 'done' }],
 };
 TARGETS.lodecolossus = () => { const p = poiOf('underdeep', S.flags.lodeColossusDead ? 'lanternfall' : 'lodenest'); return p ? { map: 'underdeep', x: p.x, y: p.y + 2 } : null; };
-TARGETS.weavers = (q) => (q?.status !== 'ready' && huntTarget('underdeep', 'caveweaver')) || target('underdeep', 'lanternfall')();
+TARGETS.weavers = (q) => (killsSince(q || {}, 'caveweaver') < 8 && huntTarget('underdeep', 'caveweaver')) || target('underdeep', 'lanternfall')();
 TARGETS.glowcaps = () => (count('glowcap') >= 5 ? target('underdeep', 'lanternfall')() : gatherTarget('underdeep', 'glowcap') || target('underdeep', 'glowcapgrove')());
 
 SCRIPTS.fall_foreman = giver({
@@ -265,7 +265,7 @@ QUESTS.pearls = {
 QUESTS.channel = {
   title: 'Clear the Channel', giver: 'Guildmaster Anneke',
   desc: 'Pirates harry the shipping lane with harpoons and pull sailors from their decks. The Tide Guild pays for every six harpooners you put down.',
-  short: (q) => (q.status === 'ready' ? 'Tell Anneke' : `Harpooners ${Math.min(killsSince(q, 'harpooner'), 6)}/6`),
+  short: (q) => (killsSince(q, 'harpooner') >= 6 ? 'Tell Anneke' : `Harpooners ${Math.min(killsSince(q, 'harpooner'), 6)}/6`),
   objectives: (q) => [{ t: `Slay ice harpooners (${Math.min(killsSince(q, 'harpooner'), 6)}/6)`, done: killsSince(q, 'harpooner') >= 6 || q.status === 'done' }, { t: 'Tell Guildmaster Anneke', done: q.status === 'done' }],
 };
 QUESTS.saltrun = {
@@ -276,7 +276,7 @@ QUESTS.saltrun = {
 };
 TARGETS.brinegut = () => { const p = poiOf('coast', S.flags.brinegutDead ? 'saltgate' : 'smugglercove'); return p ? { map: 'coast', x: p.x, y: p.y + 2 } : null; };
 TARGETS.pearls = () => (count('pearl') >= 4 ? target('coast', 'saltgate')() : gatherTarget('coast', 'pearl') || target('coast', 'saltgate')());
-TARGETS.channel = (q) => (q?.status !== 'ready' && huntTarget('coast', 'harpooner')) || target('coast', 'saltgate')();
+TARGETS.channel = (q) => (killsSince(q || {}, 'harpooner') < 6 && huntTarget('coast', 'harpooner')) || target('coast', 'saltgate')();
 TARGETS.saltrun = () => (count('salt_crystal') >= 4 ? target('coast', 'saltgate')() : gatherTarget('coast', 'salt_crystal') || target('coast', 'saltgate')());
 
 SCRIPTS.salt_harbourmaster = giver({

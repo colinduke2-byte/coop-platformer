@@ -13,6 +13,8 @@ import { hash } from '../util.js';
 import { SCRIPTS } from '../data/dialogue.js';
 import { say } from '../systems/dialogue.js';
 import { AFTER_BOSS } from '../world/aftermath.js';
+import { weatherAfter } from '../world/weather.js';
+import { regionOfMap } from '../data/regions.js';
 
 const near = (sc, kind) => sc.built?.pois?.find((p) => p.kind === kind);
 function swap(sc, c, r, from, to, share, salt) {
@@ -35,7 +37,9 @@ export function applyChanges(sc) {
     for (const [x, y] of [[14, 26], [24, 26], [30, 18], [42, 18], [30, 34], [42, 34], [56, 25], [36, 14]]) glow?.(sc, { t: 'glow', x, y, r: 30, col: 13 }, (x + 0.5) * 16, (y + 0.5) * 16);
     out.lanterns = 8;
   }
-  if (F.stormGiantDead && !F.stormBreakDay) F.stormBreakDay = Math.floor(S.days || 0);
+  if (F.stormGiantDead && F.stormBreakDay == null) F.stormBreakDay = Math.floor(S.days || 0);
+  const w = weatherAfter(regionOfMap(sc.mapId), S.weather);
+  if (w !== S.weather) { S.weather = w; sc.applyWeather(); }
   return out;
 }
 registerListener('scene:game', (sc) => { sc.wq26 = applyChanges(sc); }, 'worldChanges');

@@ -31,7 +31,8 @@ function dirWord(dx, dy) {
 export function ensureContracts() {
   const day = today();
   if (S.contracts && S.contracts.day === day) return S.contracts;
-  const keepActive = (S.contracts?.active || []).filter((id) => !S.contracts.done?.[id]);
+  // a satchel or a pilgrim is only on some days' boards: the ones you took keep their offer until they are done
+  const kept = (S.contracts?.offers || []).filter((o) => S.contracts.active.includes(o.id) && !S.contracts.done?.[o.id]), keepActive = kept.map((o) => o.id);
   const base = getReach().pois.filter((p) => ORDER.includes(p.kind) && !S.bounty[p.id]);
   // errands: a lost satchel at some of the ruins and dens, a pilgrim to walk to some hamlets
   const pois = [...base];
@@ -43,11 +44,11 @@ export function ensureContracts() {
   let h = (S.seed ^ (day * 2654435761)) >>> 0;
   const rnd = () => { h = (Math.imul(h ^ (h >>> 15), 2246822507) + 3266489917) >>> 0; return h / 4294967296; };
   const pool = [...pois];
-  for (const id of keepActive) { const p = pois.find((q) => q.id === id); if (p) { picked.push(p); pool.splice(pool.indexOf(p), 1); } }
-  while (picked.length < 4 && pool.length) picked.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
+  for (const id of keepActive) { const i = pool.findIndex((q) => q.id === id); if (i >= 0) pool.splice(i, 1); }
+  while (picked.length + kept.length < 4 && pool.length) picked.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
   S.contracts = {
     day, active: keepActive, done: {},
-    offers: picked.map((p) => ({ id: p.id, kind: p.kind, x: p.x, y: p.y, tier: p.tier, gold: 50 + 45 * p.tier + (p.kind === 'champion' || p.kind === 'barrow' ? 40 : 0), gear: p.tier + (p.kind === 'champion' || p.kind === 'barrow' ? 1 : 0) })),
+    offers: [...kept, ...picked.map((p) => ({ id: p.id, kind: p.kind, x: p.x, y: p.y, tier: p.tier, gold: 50 + 45 * p.tier + (p.kind === 'champion' || p.kind === 'barrow' ? 40 : 0), gear: p.tier + (p.kind === 'champion' || p.kind === 'barrow' ? 1 : 0) }))],
   };
   return S.contracts;
 }

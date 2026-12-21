@@ -239,7 +239,8 @@ export const livingMethods = {
     if (r) {
       r.life -= dt;
       const live = r.foes.filter((x) => x.active && !x.dead);
-      if (!live.length) {
+      if (!live.length && !r.foes.some((x) => x.dead)) { this.raidEvt = null; clearEventMark('raid'); }      // all of them got away
+      else if (!live.length) {
         this.raidEvt = null; const gold = addGold(TUNE.economy.rewards.raid[0] + TUNE.economy.rewards.raid[1] * r.tier, { quiet: true }); S.flags.raidsStopped = (S.flags.raidsStopped || 0) + 1;
         this.pickups.push(new Pickup(this, this.player.x, this.player.y - 10, { type: 'item', id: makeGenItem(r.tier, Math.random, r.tier > 1 ? 1 : null) }));
         bus.emit('toast', `${r.local ? LOCAL[r.local].done : 'RAID STOPPED'}  +${gold} GOLD`, 13); sfx.play('levelup');

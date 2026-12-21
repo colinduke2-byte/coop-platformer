@@ -45,7 +45,7 @@ if (orig) {
 function finish(sc, step) {
   PAY[step](); sfx.play('quest');
   S.flags.drill = NEXT[step];
-  drill.foe?.active && !drill.foe.dead && (drill.foe.hp = 0, drill.foe.dead = true, drill.foe.destroy());
+  drill.foe?.active && !drill.foe.dead && (drill.foe.hp = 0, drill.foe.dead = true, drill.foe.despawn());
   drill.foe = null; drill.shown = '';
   bus.emit('toast', S.flags.drill === 'done' ? 'DRILLS DONE. BJORN NODS.' : 'GOOD. NEXT DRILL', 8);
   if (S.flags.drill === 'done') bus.emit('hint', 'DRILLS DONE. THE GUIDE (JOURNAL > GUIDE) KEEPS EVERY TIP.', true);
@@ -74,10 +74,11 @@ registerTicker('hudDrills', (sc) => {
     drill.wasRip = pl.riposteT;
   } else if (step === 'sneak') {
     const w = drill.foe;
-    if (!w || w.dead || !w.active) { drill.foe = spawn(sc, true); drill.hp = drill.foe.hp; return; }
+    if (w?.dead && drill.unaware) { finish(sc, 'sneak'); return; }          // felled in one unseen blow
+    if (!w || w.dead || !w.active) { drill.foe = spawn(sc, true); drill.hp = drill.foe.hp; drill.unaware = false; return; }
     if (w.hp < drill.hp) {
       if (drill.unaware) finish(sc, 'sneak');
-      else { bus.emit('toast', 'IT HEARD YOU. TRY AGAIN, SLOWER', 11); w.hp = 0; w.dead = true; w.destroy(); drill.foe = null; }
+      else { bus.emit('toast', 'IT HEARD YOU. TRY AGAIN, SLOWER', 11); w.hp = 0; w.dead = true; w.despawn(); drill.foe = null; }
       return;
     }
     drill.unaware = !w.alerted;

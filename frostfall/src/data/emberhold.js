@@ -23,6 +23,8 @@ import { heartsHeld } from './hearts.js';
 import { setCompanion } from '../systems/companion.js';
 import { SEAL_QUESTS, sealCount } from './chapter3.js';
 import { TUNE } from './tuning.js';
+import { getRegion } from './maps.js';
+import { fromOn, nearestOf } from '../world/questmarks.js';
 
 const def = (id, name, tex = id) => { NPC_DEFS[id] = { name, tex: 'spr_' + tex }; };
 const cyc = (key, lines) => { const n = S.flags[key] || 0; S.flags[key] = n + 1; return lines[n % lines.length]; };
@@ -55,7 +57,10 @@ QUESTS.roadwatch = {
 export const ashenCleared = () => Object.keys(S.bounty || {}).filter((k) => k.startsWith('ashen_') && S.bounty[k]).length;
 TARGETS.silence = () => (S.flags.kragnarDead ? { map: 'emberhold', x: 59, y: 43 } : { map: 'emberhold', x: EMBERHOLD.mines.x, y: EMBERHOLD.mines.y });
 TARGETS.anvilcore = () => (count('kragnar_core') > 0 ? { map: 'emberhold', x: EMBERHOLD.forge.x, y: EMBERHOLD.forge.y } : { map: 'emberhold', x: EMBERHOLD.mines.x, y: EMBERHOLD.mines.y });
-TARGETS.roadwatch = () => ({ map: 'emberhold', x: 9, y: 31 });
+TARGETS.roadwatch = () => {      // the nearest stronghold still standing, then Captain Thorne
+  const p = ashenCleared() < 3 && nearestOf(getRegion('ashen').pois.filter((q) => ['camp', 'tower', 'champion'].includes(q.kind) && !S.bounty?.[q.id]), fromOn('ashen'));
+  return p ? { map: 'ashen', x: p.x, y: p.y + 2 } : { map: 'emberhold', x: 9, y: 31 };
+};
 
 // ---------------------------------------------------------------------------------------------------- people
 def('hesper', 'CAPT. THORNE', 'hesper'); def('corvin', 'WARDEN CORVIN', 'corvin'); def('pell', 'PELL', 'pell'); def('rook', 'ROOK', 'rook');
@@ -410,7 +415,7 @@ async function fuseMenu(who) {
 SCRIPTS.tamsin = async function tamsin() {
   const N = 'Tamsin';
   await say(N, cyc('tamsinN', ['A stone is a promise the earth made in a hurry. I just remind it.', 'Rubies for the blade, onyx for the plate, sapphires for the mind. Amber if you are tired of being tired.', 'Do not ask me what the runes say. Ask me what they want.']));
-  const c = await choose(['Set or remove gems', 'Fuse gems', 'Buy / sell', 'Leave']);
+  const c = await choose(['Set or remove gems', 'Fuse gems', 'Buy stones', 'Leave']);
   if (c === 0) await socketMenu(N);
   else if (c === 1) await fuseMenu(N);
   else if (c === 2) await buyMenu(N, [{ id: 'gem_topaz', price: 150 }, { id: 'gem_amber', price: 110 }, { id: 'gem_sapphire', price: 120 }, { id: 'rune_ignite', price: 220 }, { id: 'rune_rime', price: 220 }, { id: 'rune_storm', price: 240 }, { id: 'rune_drain', price: 260 }, { id: 'rune_thorns', price: 240 }, { id: 'rune_ward', price: 240 }]);

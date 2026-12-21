@@ -5,6 +5,8 @@
 import { S, EXTRA_QUEST_IDS } from '../systems/state.js';
 import { QUESTS, TARGETS } from '../data/quests.js';
 import { getRegion } from '../data/maps.js';
+import { REGION_DEFS } from './worldgen.js';
+import { SOLID_TILES } from '../config.js';
 
 const reg = (id) => { if (!EXTRA_QUEST_IDS.includes(id)) EXTRA_QUEST_IDS.push(id); S.quests[id] ||= { status: 'inactive' }; };
 export const RQ = ['lanternthief', 'holdhearth', 'pilgrimlight', 'glassprints'];
@@ -51,11 +53,18 @@ export const lighthouse = () => poi('coast', 'lighthouse', poi('coast', 'saltgat
 TARGETS.pilgrimlight = (q) => (q?.status === 'ready' ? at('coast', poi('coast', 'saltgate')) : at('coast', lighthouse(), 2));
 
 // ---- the Glasswood: follow a great glass-stag's prints to where it beds down
+const trailMemo = { seed: null, trail: null };
 export function glassTrail() {
-  const glade = poi('glasswood', 'lanternglade'), end = getRegion('glasswood').pois.filter((p) => ['champion', 'cave', 'ruin', 'den'].includes(p.kind)).sort((a, b) => Math.hypot(b.x - glade.x, b.y - glade.y) - Math.hypot(a.x - glade.x, a.y - glade.y))[1] || glade;
+  if (trailMemo.trail && trailMemo.seed === S.seed) return trailMemo.trail;
+  const r = getRegion('glasswood'), glade = poi('glasswood', 'lanternglade'), end = r.pois.filter((p) => ['champion', 'cave', 'ruin', 'den'].includes(p.kind)).sort((a, b) => Math.hypot(b.x - glade.x, b.y - glade.y) - Math.hypot(a.x - glade.x, a.y - glade.y))[1] || glade;
+  // the ground you can walk to from the entrance: a print that lands in a cliff or a pool moves to the nearest of it
+  const st = REGION_DEFS.glasswood.start, seen = new Uint8Array(r.w * r.h), q = [st.y * r.w + st.x]; seen[q[0]] = 1;
+  for (let i = 0; i < q.length; i++) for (const d of [1, -1, r.w, -r.w]) { const k = q[i] + d; if (k < 0 || k >= seen.length || seen[k] || SOLID_TILES.includes(r.grid[(k / r.w) | 0][k % r.w])) continue; seen[k] = 1; q.push(k); }
+  const snap = (p) => { for (let n = 0; n < 20; n++) for (let dy = -n; dy <= n; dy++) for (let dx = -n; dx <= n; dx++) if (Math.max(Math.abs(dx), Math.abs(dy)) === n && seen[(p.y + dy) * r.w + p.x + dx]) return { x: p.x + dx, y: p.y + dy }; return p; };
   const pts = [];
-  for (let i = 1; i <= 6; i++) pts.push({ x: Math.round(glade.x + (end.x - glade.x) * i / 7 + Math.sin(i * 1.7) * 6), y: Math.round(glade.y + (end.y - glade.y) * i / 7 + Math.cos(i * 1.3) * 5) });
-  return { pts, end };
+  for (let i = 1; i <= 6; i++) pts.push(snap({ x: Math.round(glade.x + (end.x - glade.x) * i / 7 + Math.sin(i * 1.7) * 6), y: Math.round(glade.y + (end.y - glade.y) * i / 7 + Math.cos(i * 1.3) * 5) }));
+  trailMemo.seed = S.seed; trailMemo.trail = { pts, end };
+  return trailMemo.trail;
 }
 QUESTS.glassprints = {
   title: 'Prints in the Glass', giver: 'The Glade Watch',

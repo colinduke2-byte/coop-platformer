@@ -28,7 +28,7 @@ export class ArenaSetupScene extends Phaser.Scene {
     this.cursor = txt(this, 12, 44, '▶', 13);
     this.panel = this.add.rectangle(104, 42, 208, 118, 0x0b0e1a, 0.7).setOrigin(0);
     this.info = Array.from({ length: 11 }, (_, i) => txt(this, 110, 46 + i * 10, '', 6));
-    this.foot = txt(this, 0, 168, '', 4); this.footPad = null;     // centred, and in controller buttons when a pad is in use
+    this.foot = txt(this, 0, 168, '', 4); this.footText = null;     // centred, and in controller buttons when a pad is in use
     // PR-24: the cloak and the run modifier start on the ones you used last
     const pick = lastPick();
     this.cloakI = Math.max(0, ARENA_CLOAKS.findIndex((c) => c.col === pick.cloak)); this.modI = Math.max(0, ARENA_MODS.findIndex((m) => m.id === pick.mod));
@@ -118,7 +118,7 @@ export class ArenaResultsScene extends Phaser.Scene {
     if (keys.pressed('swap')) { this.go = true; sfx.play('select'); this.scene.start('ArenaSetup'); return; }   // change hero (keyboard, pad, any binding)
     if (keys.pressed('interact') || keys.pressed('roll')) {
       this.go = true; sfx.play('select');
-      if (!beginQuickRun(this.res.hero, { mode: this.res.mode, arena: this.res.arena })) { this.scene.start('ArenaSetup'); return; }
+      if (!beginQuickRun(this.res.hero, { mode: this.res.mode, arena: this.res.arena, cloak: S.quick?.cloak, mod: S.quick?.mod })) { this.scene.start('ArenaSetup'); return; }
       this.scene.start('Game', { map: arenaById(S.quick.arena).map, spawn: 'in' });
     }
   }

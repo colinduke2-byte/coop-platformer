@@ -128,7 +128,7 @@ class Brazier {
   interact() { this.light(); }
   light() {
     const P = this.scene.brz;
-    if (!P || P.solved || this.lit) return;
+    if (!P || P.solved || this.lit || this.scene.t < (P.coolT || 0)) return;
     this.lit = true; this.draw(); sfx.play('select'); this.scene.fx.puff(this.cx, this.cy - 8, 12, 6, -20, 0.4);
     P.lit.push(this.beast);
     if (P.order[P.lit.length - 1] !== this.beast) return wrongOrder(this.scene, P);
@@ -144,7 +144,7 @@ function solveBraziers(sc, P) {
 }
 function wrongOrder(sc, P) {
   for (const b of P.braziers) { b.lit = false; b.draw(); }
-  P.lit = [];
+  P.lit = []; P.coolT = sc.t + 0.6;      // the rest of the same swing does not strike again
   sfx.play('nostamina'); bus.emit('toast', 'THE FIRES GUTTER OUT TOGETHER. SOMETHING STIRS', 11);
   if (!P.woke) { P.woke = true; const b = P.braziers[1]; const e = sc.addEnemy(P.guard, b.cx, b.cy + 24, { tier: P.tier }); e.alert?.(true); }
 }

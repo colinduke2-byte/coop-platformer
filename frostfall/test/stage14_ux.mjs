@@ -27,7 +27,7 @@ const goRow = async (name) => {
   for (let i = cur; i > idx; i--) await tap('KeyW', 50);
 };
 await goRow('SLOT'); await tap('KeyD', 50);
-check('SLOT row cycles slots', (await G(() => window.__set.slot)) === 2);
+check('SLOT row does not move the running game to another slot', (await G(() => window.__set.slot)) === 1);
 await tap('KeyA', 50);
 await goRow('DIFFICULTY'); await tap('KeyD', 50);
 check('difficulty option changes (normal -> hard)', (await G(() => window.__set.difficulty)) === 'hard');

@@ -22,13 +22,13 @@ import { say, choose, runScript } from '../systems/dialogue.js';
 import { buyMenu, sellMenu } from '../data/services.js';
 import { restRoom } from '../data/services2.js';
 import { dailyWares } from '../data/stock.js';
-import { notePlayer, clearEventMark } from '../world/questmarks.js';
+import { notePlayer, clearEventMark, clearPicked } from '../world/questmarks.js';
 
 // quest markers measure "nearest" from where you stand (WQ2, WQ4, WQ5)
 registerTicker('worldMarks', (sc) => { if (sc.player) notePlayer(sc.mapId, sc.player.x / T, sc.player.y / T); }, 150);
 
 // WQ6: an event's marker belongs to the map it happened on
-registerListener('scene:game', () => clearEventMark());
+registerListener('scene:game', () => { clearEventMark(); clearPicked(); });
 
 // ---- WQ19: what each region's weather does to you (the toast, the tint and the stealth are in world/lighting.js)
 const CRYSTAL = new Set(['crystalgolem', 'glimmerkin', 'glassstag']);
@@ -112,7 +112,7 @@ async function paySurveys(who) {
     bus.emit('toast', `SURVEY PAID: +${pay.gold} GOLD${pay.gear ? ', A RARE FIND AND THE FRAMED CHART' : ''}`, 13); sfx.play('quest');
   }
 }
-const CHARTMAKERS = { vale_map: 'Thistle', dune_map: 'Ibrahim', wick_map: 'Joss', skarn_map: 'Kelda', glade_map: 'Spindle', fall_map: 'Quill', salt_map: 'Isolde', hermit: 'Hermit' };
+const CHARTMAKERS = { vale_map: 'Thistle', dune_map: 'Ibrahim', wick_map: 'Joss', skarn_map: 'Kelda', glade_map: 'Spindle', fall_map: 'Quill', salt_map: 'Wenna', hermit: 'Hermit' };
 let wrapped = false;
 registerListener('scene:game', () => {
   if (wrapped) return; wrapped = true;

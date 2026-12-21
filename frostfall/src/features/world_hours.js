@@ -58,11 +58,12 @@ registerListener('scene:game', () => {
     SCRIPTS[id] = async (...a) => {
       if (!isNightHour(hourOf())) return orig(...a);
       const rid = regionOfMap(S.map), map = REGIONS[rid]?.map, reg = map && getRegion(rid);
-      const p = reg?.pois.find((q) => !HIDDEN.has(q.kind) && !S.discovered?.[map + ':' + q.id] && q.kind !== 'rest');
+      const hubKind = S.map === 'saltmarket' ? 'saltgate' : S.map;
+      const p = reg?.pois.find((q) => q.kind !== hubKind && !HIDDEN.has(q.kind) && !S.discovered?.[map + ':' + q.id] && q.kind !== 'rest');
       if (!p) return orig(...a);
-      const DIRS = ['east', 'south-east', 'south', 'south-west', 'west', 'north-west', 'north', 'north-east'], st = { x: 6, y: 64 };
+      const DIRS = ['east', 'south-east', 'south', 'south-west', 'west', 'north-west', 'north', 'north-east'], st = reg.pois.find((q) => q.kind === hubKind) || { x: 6, y: 64 };
       const dir = DIRS[(Math.round(Math.atan2(p.y - st.y, p.x - st.x) / (Math.PI / 4)) + 8) % 8];
-      await say('Bard', `A song for the night, then. It goes: there is ${placeName(p).toLowerCase().replace(/^(?!a |an |the )/, 'a ')} out to the ${dir}, and nobody from here has been to it. The rest of the song is about a goat.`);
+      await say('Bard', `A song for the night, then. It goes: there is ${placeName(p).toLowerCase().replace(/^(?!a |an |the )/, (m, i, s) => (/^[aeiou]/.test(s) ? 'an ' : 'a '))} out to the ${dir}, and nobody from here has been to it. The rest of the song is about a goat.`);
       return orig(...a);
     };
   }

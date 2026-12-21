@@ -50,7 +50,7 @@ export function installTouch(force = false) {
     if (!keep) combat.push(b);
   };
   BUTTONS.forEach(([l, c, p, s, bg, t, k]) => mk(l, c, p, s, bg, t, k));
-  TOP.forEach(([l, c, p]) => mk(l, c, p, 40, '#1c2338'));
+  TOP.forEach(([l, c, p]) => mk(l, c, p, 40, '#1c2338', false, true));
 
   // MORE button + a two-row ring of the rarer actions
   const more = document.createElement('div');

@@ -53,7 +53,7 @@ export default class HudScene extends Phaser.Scene {
 
   create() {
     // Scene instances are reused on relaunch, but their display objects are not: drop every lazily created text from the last run.
-    this.quickTxt = null; this.clockTxt = null; this.lockTxt = this.statTxt = this.qm = this.ammoTxt = this.cdTxt = this.tgtTxt = this.sneakTxt = this.slotKeys = null;
+    this.quickTxt = null; this.clockTxt = null; this.lockTxt = this.statTxt = this.qm = this.ammoTxt = this.cdTxt = this.tgtTxt = this.sneakTxt = this.slotKeys = this.barNums = this.bossName = this.bossFor = this.quickKey = this.lock = null;
     this.g = this.add.graphics();
     this.flash = { hp: 0, mp: 0, sp: 0 };
     this.labels = BARS.map((b, i) => txt(this, 3, 3 + i * 8, b.label, 5));
@@ -106,7 +106,7 @@ export default class HudScene extends Phaser.Scene {
     this.bannerObj = null;
     this.onLevel = (skill, lv) => this.banners.push({ skill, lv });
     listen(this, 'levelup', this.onLevel);
-    this.onChar = (n) => this.banners.push({ custom: true, title: 'LEVEL ' + n, top: 'CHARACTER LEVEL UP', line: '+1 PERK POINT  -  PRESS ' + prompt('KeyI') + ', THEN PERKS' });
+    this.onChar = (n) => this.banners.push({ custom: true, title: 'LEVEL ' + n, top: 'CHARACTER LEVEL UP', line: '+1 PERK POINT  -  CHARACTER > PERKS IN THE MENU' });
     listen(this, 'charlevel', this.onChar);
     this.onDiscover = (d) => this.banners.push({ custom: true, title: d.name, top: d.top, line: d.line });
     listen(this, 'discover', this.onDiscover);

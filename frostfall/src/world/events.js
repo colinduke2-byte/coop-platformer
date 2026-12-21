@@ -38,6 +38,9 @@ export const eventMethods = {
     const Q = S.quests;
     if (Q.trail.status === 'active' && S.flags.rb_elk) { Q.trail.status = 'ready'; bus.emit('toast', 'QUEST READY: TELL BJORN', 13); sfx.play('quest_update'); }
     if (Q.toll.status === 'active' && S.flags.rb_troll) { Q.toll.status = 'ready'; bus.emit('toast', 'QUEST READY: SHOW HILDA', 13); sfx.play('quest_update'); }
+    // done before anyone asked: the crypt and the pass are open from the start
+    if (Q.king.status === 'active' && S.inv.frostheart > 0) { Q.king.status = 'relic'; bus.emit('toast', 'QUEST UPDATED: THE FROSTSWORN JARL', 13); sfx.play('quest_update'); }
+    if (Q.alpha.status === 'active' && S.flags.grimfangDone) { Q.alpha.status = 'ready'; bus.emit('toast', 'QUEST READY: TELL BJORN', 13); sfx.play('quest_update'); }
     // Ragna lays her company to rest once the Warlord is down and she is with you
     if (Q.company.status === 'active' && S.flags.warlordDead && S.follower && S.companion !== 'pell' && this.follower && !ui.modal && this.player.mode === 'free') this.companionScene();
   },
@@ -156,6 +159,7 @@ export const eventMethods = {
   },
   fastTravel(f) {
     if (!this.alive?.()) return false;
+    if (S.quick) { bus.emit('toast', 'NOT FROM THE ARENA', 11); return false; }
     if (hasMod('pilgrim')) { bus.emit('toast', 'A PILGRIM WALKS', 11); return false; }
     if (this.leaving || this.enemies.getChildren().some((e) => e.alerted && !e.dead && !e.cfg.passive)) { bus.emit('toast', 'NOT WITH ENEMIES NEAR', 11); return false; }
     if (S.hp <= 0 || this.player?.statuses && Object.keys(this.player.statuses).some((k) => ['bleed', 'poison', 'burn'].includes(k))) { bus.emit('toast', 'NOT WHILE YOU ARE HURTING', 11); return false; }   // a bleed must not finish you off mid-journey

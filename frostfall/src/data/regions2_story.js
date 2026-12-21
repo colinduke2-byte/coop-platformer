@@ -46,7 +46,7 @@ QUESTS.miremother = {
 QUESTS.leeches = {
   title: 'Leech Season', giver: 'Torvi the hunter',
   desc: 'The fen leeches have grown fat and bold, and they are in the boardwalk pilings. Torvi will pay for every one you drive off.',
-  short: (q) => (q.status === 'ready' ? 'Tell Torvi' : `Leeches ${Math.min(killsSince(q, 'leech'), 10)}/10`),
+  short: (q) => (killsSince(q, 'leech') >= 10 ? 'Tell Torvi' : `Leeches ${Math.min(killsSince(q, 'leech'), 10)}/10`),
   objectives: (q) => [{ t: `Slay fen leeches (${Math.min(killsSince(q, 'leech'), 10)}/10)`, done: killsSince(q, 'leech') >= 10 || q.status === 'done' }, { t: 'Tell Torvi', done: q.status === 'done' }],
 };
 QUESTS.orchids = {
@@ -56,7 +56,7 @@ QUESTS.orchids = {
   objectives: (q) => [{ t: `Gather marsh orchids (${Math.min(count('marsh_orchid'), 5)}/5)`, done: count('marsh_orchid') >= 5 || q.status === 'done' }, { t: 'Bring them to Maud', done: q.status === 'done' }],
 };
 TARGETS.miremother = () => { const p = poiOf('fens', S.flags.mireMotherDead ? 'reedwick' : 'mirebarrow'); return p ? { map: 'fens', x: p.x, y: p.y + 2 } : null; };
-TARGETS.leeches = (q) => { const p = poiOf('fens', 'reedwick'); return (q?.status !== 'ready' && huntTarget('fens', 'leech')) || (p ? { map: 'fens', x: p.x, y: p.y + 2 } : null); };   // WQ5: where leeches live, then Reedwick
+TARGETS.leeches = (q) => { const p = poiOf('fens', 'reedwick'); return (killsSince(q || {}, 'leech') < 10 && huntTarget('fens', 'leech')) || (p ? { map: 'fens', x: p.x, y: p.y + 2 } : null); };   // WQ5: where leeches live, then Reedwick
 TARGETS.orchids = () => { const p = poiOf('fens', count('marsh_orchid') >= 5 ? 'reedwick' : 'peatfire'); return p ? { map: 'fens', x: p.x, y: p.y + 2 } : null; };
 
 SCRIPTS.wick_elder = async function elder() {

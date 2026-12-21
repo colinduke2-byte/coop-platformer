@@ -18,6 +18,14 @@ export const REGIONS = {
   underdeep: { id: 'underdeep', map: 'underdeep', name: 'The Underdeep', locked: () => !S.flags.regions?.ashen },
 };
 export const unlockRegion = (id) => { S.flags.regions = S.flags.regions || {}; S.flags.regions[id] = true; };
+// Where you stand on the region's own map: your spot when you are out there, the gate outside when you are in one of its
+// towns, else (a building, a cave) the middle of the land. `reg` is the built region, `p` the player. In tiles.
+export function spotOnRegion(mapId, reg, p) {
+  const map = REGIONS[regionOfMap(mapId)].map;
+  if (map === mapId) return p ? { map, x: p.x / 16, y: p.y / 16 } : { map, x: reg.w / 2, y: reg.h / 2 };
+  const way = reg.entities.find((e) => e.t === 'exit' && e.to === mapId);
+  return { map, x: way ? way.x : reg.w / 2, y: way ? way.y : reg.h / 2 };
+}
 export const regionUnlocked = (id) => !!REGIONS[id] && !REGIONS[id].locked();
 export const unlockedRegions = () => REGION_ORDER.filter(regionUnlocked);
 // Which region a map belongs to (the village and the Reach's dungeons count as the Reach).

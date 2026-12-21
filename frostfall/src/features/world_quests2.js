@@ -37,7 +37,7 @@ registerListener('scene:game', () => {
       }
       if (q.status === 'inactive' && (!g.when || g.when())) {
         for (const l of g.offer) await say(g.who, l);
-        if (await choose([g.yes, 'Not now.']) === 0) { startQuest(g.id); Object.assign(q, { lit: 0, verses: 0, saved: 0, lost: [], step: 1 }); }
+        if (await choose([g.yes, 'Not now.']) === 0) { startQuest(g.id); Object.assign(q, { lit: 0, verses: 0, saved: 0, lost: [], step: 1 }); bus.emit('rq:started', g.id); }
         return;
       }
       return orig?.(...a);
@@ -96,7 +96,7 @@ function beaconTick(sc, dt, p) {
 }
 
 // ---- the Old Kingdom: the verse-stones
-registerListener('scene:game', (sc) => {
+const placeVerses = (sc) => {
   const q = Q('unfinishedverse');
   if (sc.mapId !== 'kingdom' || q.status !== 'active') return;
   verseStones().forEach((p, i) => {
@@ -110,7 +110,9 @@ registerListener('scene:game', (sc) => {
     sg.rqVerse = i + 1; sg.label = () => ((q.verses || 0) === i ? 'E: READ THE VERSE' : 'E: READ');
     sc.interactables.push(sg);
   });
-}, 'worldQuestVerses');
+};
+registerListener('scene:game', placeVerses, 'worldQuestVerses');
+registerListener('rq:started', (sc, id) => { if (id === 'unfinishedverse') placeVerses(sc); }, 'worldQuestVersesNow');     // the Scribe gives it on this very map
 
 // ---- the Underdeep: the lost lamp-carriers and what sits with them
 class LostLamp {

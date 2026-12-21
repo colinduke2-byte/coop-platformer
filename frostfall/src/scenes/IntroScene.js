@@ -19,7 +19,7 @@ export default class IntroScene extends Phaser.Scene {
   constructor() { super('Intro'); }
   create() {
     this.cameras.main.setBackgroundColor(0x0b0e1a);
-    this.i = 0; this.n = 0; this.t = 0; this.hold = 0;
+    this.i = 0; this.n = 0; this.t = 0; this.hold = 0; this.done = false;
     this.vig = new IntroVignette(this);           // VX-25: a picture over each line
     this.body = txt(this, 0, 70, '', 5);
     // E (or A) moves on a line; holding it skips the whole intro, with a bar that fills while you hold

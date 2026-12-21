@@ -51,7 +51,7 @@ TARGETS.wallfires = (q) => (q?.status === 'ready' ? { map: 'emberhold', x: 11, y
 
 // ---- the Old Kingdom: three verse-stones hold the lines of a riddle the Scribe never finished
 export const verseStones = () => cached('verses', () => { const h = poi('kingdom', 'hamlet') || { x: 12, y: 64 }; return nearest('kingdom', ['courtyard', 'ruin'], h, 16, 3).map((p) => openNear('kingdom', p.x, p.y, 3)); });
-export const scribeAt = () => { const h = poi('kingdom', 'hamlet'); return h ? { x: h.x - 4, y: h.y + 4 } : null; };
+export const scribeAt = () => { const h = getRegion('kingdom').pois.find((p) => p.id === 'kingdom_courtyard0'); return h ? { x: h.x - 4, y: h.y + 4 } : null; };      // where worldgen.js stands him
 export const VERSES = [
   ['A STONE WITH A LINE OF VERSE, THE LETTERS STILL SHARP:', '"THE KINGS GAVE ME TO EVERY CHILD, AND KEPT ME ALL THE SAME."'],
   ['THE SECOND STONE. SOMEONE HAS SCRUBBED THE MOSS OFF IT:', '"I AM CUT ON EVERY TOMB HERE, AND NO ONE READS ME NOW."'],

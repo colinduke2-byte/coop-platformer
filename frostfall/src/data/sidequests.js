@@ -78,7 +78,8 @@ for (const giver of ['bjorn', 'sigrid', 'mirra', 'guard']) {
       if (d.giver !== giver || S.quests[id].status !== 'inactive' || !OFFER[id].when()) continue;
       for (const l of OFFER[id].lines) await say(WHO[id], l);
       const c = await choose([OFFER[id].yes, 'Not now.']);
-      if (c === 0) { startQuest(id); await say(WHO[id], 'Good. Come back when it is done.'); }
+      if (c !== 0) return orig();          // not now: they still trade and talk
+      startQuest(id); await say(WHO[id], 'Good. Come back when it is done.');
       return;
     }
     return orig();

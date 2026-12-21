@@ -131,6 +131,7 @@ export default class ShopScene extends Phaser.Scene {
     this.T(W - 8 - textW(gold), 7, gold, 13);
     g.fillStyle(C[3]); g.fillRect(4, 18, W - 8, 1);
     this.cursor = Math.min(this.cursor, Math.max(0, rows.length - 1));
+    this.scroll = Math.max(0, Math.min(this.scroll, rows.length - ROWS));
     panel(g, 6, 22, LW + 6, 8 + ROWS * RH, 2);
     if (!rows.length) this.T(14, 34, this.cfg.empty || 'NOTHING HERE', 4);
     rows.slice(this.scroll, this.scroll + ROWS).forEach((r, k) => {

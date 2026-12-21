@@ -47,6 +47,7 @@ SCRIPTS.trapper = () => trade('Trapper', [{ id: 'arrows', price: 14, n: 10, name
 const fisherTrade = () => trade('Fisher', [{ id: 'grilled_trout', price: 16 }, { id: 'fish_stew', price: 40 }, { id: 'smoked_pike', price: 44 }, { id: 'hp_potion', price: 26 }],
   cyc('fisherN', ['The ice holds till spring, if spring comes. Cut a hole, wait, say nothing. That is the whole craft.', 'Pike near the east lakes. Eels in the south, if you can bear the taste. I cannot.', 'My grandmother said the lakes remember every name that fell in. I do not fish after dark.']));
 SCRIPTS.fisher = async () => {
+  S.flags.metFisher = true;
   if (!S.flags.skates) {
     const c = await choose(["Whaler's Skates (250G)", 'Trade', 'Leave']);
     if (c === 0) {

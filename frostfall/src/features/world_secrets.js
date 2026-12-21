@@ -55,7 +55,8 @@ class LmSecret {
     if (s.kind === 'ring') {
       const rid = regionOfMap(sc.mapId), tier = Math.min(3, this.e.tier || 0), mobs = REGION_DEFS[rid]?.mobs?.[tier]?.melee || ['draugr'];
       this.wave = [];
-      for (let i = 0; i < 3 + Math.min(2, tier); i++) { const a = (i / 5) * Math.PI * 2, e = sc.addEnemy(mobs[i % mobs.length], this.ix + Math.cos(a) * 70, this.iy + Math.sin(a) * 50, { tier: tier + 1, roam: true }); e.alert?.(true); this.wave.push(e); }
+      const n = 3 + Math.min(2, tier);      // a half circle in front: behind is the structure itself
+      for (let i = 0; i < n; i++) { const a = (i / (n - 1)) * Math.PI, e = sc.addEnemy(mobs[i % mobs.length], this.ix + Math.cos(a) * 70, this.iy + 8 + Math.sin(a) * 36, { tier: tier + 1, roam: true }); e.alert?.(true); this.wave.push(e); }
       sc.shake(300, 0.006); sfx.play('alert'); music.stinger?.();
       bus.emit('toast', 'SOMETHING ANSWERS THE BELL!', 11);
       return;

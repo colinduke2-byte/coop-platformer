@@ -2,8 +2,9 @@ import { C, W, BINDINGS } from '../config.js';
 import { S } from '../systems/state.js';
 import { keys, capture, capturing, setBinding, resetBindings, codeName } from '../systems/keys.js';
 import { fit, setContrast } from '../art/font.js';
-import { homeSlot, saveGame, loadGame, saveInfo, fmtTime, SLOTS, lastSaveTime, storage, tabs } from '../systems/save.js';
+import { saveGame, loadGame, saveInfo, fmtTime, SLOTS, lastSaveTime, storage, tabs } from '../systems/save.js';
 import { openSaveTools } from '../ui/savetools.js';
+import { closeOverlay } from '../ui/overlay.js';
 import { unlockedCloaks, currentCloak } from '../systems/achievements.js';
 import { runScore } from '../systems/daily.js';
 import { sfx, setVolume, setMusic, setChannel, music } from '../audio/sfx.js';
@@ -68,6 +69,7 @@ export function systemTab(m) {
     ['SCREEN', ['FULLSCREEN', 'FRAME RATE', 'SCREEN SHAKE', 'FLASHES', 'REDUCE MOTION', 'PIXEL SCALE', 'LARGE UI', 'LARGE TEXT', 'BAR NUMBERS', 'HIGH CONTRAST', 'ROTATE VIEW', 'COLOUR MODE', 'HIT STOP', 'DAMAGE NUMBERS', 'DANGER NAMES', 'CLOAK']],
     ['INPUT', ['MOUSE', 'SNEAK MODE', 'HOLD TO CHAIN', 'STICK DEADZONE', 'PAD LAYOUT', 'CONTROLS', 'CONTROLLER']]];
   const rows = PAGES.flatMap(([, l]) => l).filter((r) => !(S.quick || S.daily) || !['SAVE GAME', 'LOAD GAME', 'SLOT'].includes(r));   // no saving inside Arena or a Daily run
+  let pick = settings.slot;   // the SLOT row only points at a slot; the game goes on saving to its own until SAVE or LOAD is chosen
   let armed = null;           // 'LOAD GAME' / 'QUIT TO TITLE' wait for a second press
   const VISIBLE = 9;
   let mode = 'main';          // main | controls | pad
@@ -85,7 +87,7 @@ export function systemTab(m) {
     else if (CHANNEL[r]) setChannel(CHANNEL[r][0], Math.round(((settings[CHANNEL[r][1]] ?? 1) + dir * 0.1) * 10) / 10);
     else if (r === 'CLOAK') { const l = unlockedCloaks(), i = Math.max(0, l.indexOf(currentCloak())); S.cloak = l[(i + dir + l.length) % l.length].col; m.gs.player?.applyCloak?.(); }
     else if (r === 'COLOUR MODE') { settings.cvd = CVD_MODES[(CVD_MODES.indexOf(settings.cvd) + dir + CVD_MODES.length) % CVD_MODES.length]; applyCvd(); }
-    else if (r === 'SLOT') settings.slot = ((settings.slot - 1 + dir + SLOTS) % SLOTS) + 1;
+    else if (r === 'SLOT') { pick = ((pick - 1 + dir + SLOTS) % SLOTS) + 1; armed = null; }
     else if (r === 'DIFFICULTY') settings.difficulty = DIFFS[(DIFFS.indexOf(settings.difficulty) + dir + 3) % 3];
     else if (r === 'SCREEN SHAKE') settings.shake = SHAKES[(SHAKES.indexOf(settings.shake) + dir + 3) % 3];
     else if (r === 'TEXT SPEED') settings.textSpeed = SPEEDS[(SPEEDS.indexOf(settings.textSpeed) + dir + 4) % 4];
@@ -98,6 +100,13 @@ export function systemTab(m) {
 
   const toggle = (key) => { settings[key] = !settings[key]; saveSettings(); sfx.play('select'); m.dirty = true; };
 
+  function loadPicked() {
+    if (!loadGame(pick)) { sfx.play('nostamina'); return; }
+    m.scene.stop();
+    ui.releaseAll();
+    m.gs.scene.restart({ map: S.map, spawn: S.spawn, pos: S.x != null ? { x: S.x, y: S.y } : null });
+    bus.emit('toast', 'GAME LOADED', 15);
+  }
   const pageOf = (row) => Math.max(0, PAGES.findIndex(([, l]) => l.includes(row)));
   function toPage(to) {
     const i = rows.findIndex((r) => PAGES[to][1].includes(r));
@@ -118,18 +127,16 @@ export function systemTab(m) {
       case 'RESUME': m.close(); break;
       case 'UNSTUCK': { const moved = unstick(gs, gs.player, 'manual'); if (!moved) bus.emit('toast', 'YOU ARE NOT STUCK', 4); m.close(); break; }
       case 'SAVE GAME':
-        if (homeSlot() !== settings.slot && saveInfo() && armed !== 'SAVE GAME') { armed = 'SAVE GAME'; bus.emit('toast', 'THAT SLOT HOLDS ANOTHER GAME. AGAIN TO OVERWRITE', 11); sfx.play('alert'); m.dirty = true; break; }
-        armed = null; saveGame(gs); m.dirty = true; break;
-      case 'SAVES & BUG REPORT': openSaveTools(m, { live: true, onImported: () => { m.dirty = true; } }); sfx.play('select'); break;
+        if (pick !== settings.slot && saveInfo(pick) && armed !== 'SAVE GAME') { armed = 'SAVE GAME'; sfx.play('alert'); m.dirty = true; break; }
+        armed = null;
+        if (saveGame(gs, { slot: pick })) { settings.slot = pick; saveSettings(); }
+        m.dirty = true; break;
+      case 'SAVES & BUG REPORT': openSaveTools(m, { slot: pick, onImported: (sl) => { m.dirty = true; if (sl === settings.slot && !S.quick && !S.daily) { closeOverlay(); loadPicked(); } } }); sfx.play('select'); break;
       case 'LOAD GAME':
-        if (!saveInfo()) { bus.emit('toast', 'NO SAVE IN THIS SLOT', 11); sfx.play('nostamina'); break; }
+        if (!saveInfo(pick)) { bus.emit('toast', 'NO SAVE IN THIS SLOT', 11); sfx.play('nostamina'); break; }
         if (armed !== 'LOAD GAME') { armed = 'LOAD GAME'; sfx.play('alert'); m.dirty = true; break; }
         armed = null;
-        if (!loadGame()) { sfx.play('nostamina'); break; }
-        m.scene.stop();
-        ui.releaseAll();
-        gs.scene.restart({ map: S.map, spawn: S.spawn, pos: S.x != null ? { x: S.x, y: S.y } : null });
-        bus.emit('toast', 'GAME LOADED', 15);
+        loadPicked();
         break;
       case 'MUSIC': setMusic(!settings.music); sfx.play('select'); m.dirty = true; break;
       case 'FULLSCREEN': m.scale.toggleFullscreen(); break;
@@ -148,7 +155,7 @@ export function systemTab(m) {
       case 'BAR NUMBERS': toggle('hudNumbers'); break;
       case 'LARGE UI': toggle('largeUi'); bus.emit('uiscale'); break;
       case 'LARGE TEXT': toggle('largeText'); bus.emit('uiscale'); break;
-      case 'ROTATE VIEW': settings.autoRotate = settings.autoRotate === false; saveSettings(); m.dirty = true; sfx.play('select'); break;
+      case 'ROTATE VIEW': settings.autoRotate = settings.autoRotate === false; saveSettings(); window.__updateRotate?.(); m.dirty = true; sfx.play('select'); break;
       case 'CONTROLLER': mode = 'pad'; pc.cursor = 0; pc.scroll = 0; m.dirty = true; sfx.play('select'); break;
       case 'CONTROLS': mode = 'controls'; ctrl.cursor = 0; ctrl.scroll = 0; m.dirty = true; sfx.play('select'); break;
       case 'QUIT TO TITLE':
@@ -182,7 +189,7 @@ export function systemTab(m) {
       m.warm = 2;
       capture((code) => {
         waiting = null; m.dirty = true;
-        if (code === 'Escape') { sfx.play('back'); return; }
+        if (code === 'Escape' || /^(V:|Pad)/.test(code)) { sfx.play('back'); return; }
         const other = setBinding(act, code);
         const nameOf = (a) => (ACTION_NAMES.find(([x]) => x === a) || [a, a.toUpperCase()])[1];
         bus.emit('toast', other ? `${nameOf(act)}: ${codeName(code)}  (SWAPPED WITH ${nameOf(other)})` : `${nameOf(act)}: ${codeName(code)}`, other ? 12 : 13);
@@ -288,7 +295,7 @@ export function systemTab(m) {
         }
         return;
       }
-      m.help = armed === 'LOAD GAME' ? 'E AGAIN TO LOAD. UNSAVED PROGRESS IS LOST' : armed === 'QUIT TO TITLE' ? (S.quick || S.daily ? 'E AGAIN TO QUIT THIS RUN' : 'E AGAIN TO SAVE AND QUIT') : HINTS[rows[m.cursor]] || null;
+      m.help = armed === 'SAVE GAME' ? `E AGAIN TO OVERWRITE THE GAME IN SLOT ${pick}` : armed === 'LOAD GAME' ? 'E AGAIN TO LOAD. UNSAVED PROGRESS IS LOST' : armed === 'QUIT TO TITLE' ? (S.quick || S.daily ? 'E AGAIN TO QUIT THIS RUN' : 'E AGAIN TO SAVE AND QUIT') : HINTS[rows[m.cursor]] || null;
       m.helpCol = armed ? 12 : null;
       panel(g, 6, T0, 128, LAYOUT.bottom - T0, 2);
       rows.slice(m.scroll, m.scroll + VISIBLE).forEach((r, k) => {
@@ -302,9 +309,10 @@ export function systemTab(m) {
           return;
         }
         if (r === 'MUSIC') { v = settings.music ? 'ON' : 'OFF'; vc = settings.music ? 8 : 11; }
-        else if (r === 'LOAD GAME') { v = armed === r ? 'SURE?' : saveInfo() ? null : 'EMPTY'; vc = armed === r ? 12 : 3; }
+        else if (r === 'SAVE GAME' && armed === r) { v = 'SURE?'; vc = 12; }
+        else if (r === 'LOAD GAME') { v = armed === r ? 'SURE?' : saveInfo(pick) ? null : 'EMPTY'; vc = armed === r ? 12 : 3; }
         else if (r === 'QUIT TO TITLE' && armed === r) { v = 'SURE?'; vc = 12; }
-        else if (r === 'SLOT') { v = `${settings.slot}/${SLOTS}${saveInfo() ? '' : ' EMPTY'}`; vc = 13; }
+        else if (r === 'SLOT') { v = `${pick}/${SLOTS}${saveInfo(pick) ? '' : ' EMPTY'}`; vc = 13; }
         else if (r === 'DIFFICULTY') { v = settings.difficulty.toUpperCase(); vc = { easy: 8, normal: 5, hard: 11 }[settings.difficulty]; }
         else if (r === 'SCREEN SHAKE') v = settings.shake === 0 ? 'OFF' : settings.shake === 0.5 ? 'LOW' : 'FULL';
         else if (r === 'CLOAK') { v = currentCloak().name.toUpperCase(); vc = currentCloak().col; }
@@ -323,7 +331,7 @@ export function systemTab(m) {
         else if (r === 'LARGE UI') { v = settings.largeUi ? 'ON' : 'OFF'; vc = settings.largeUi ? 8 : 4; }
         else if (r === 'LARGE TEXT') { v = settings.largeText ? 'ON' : 'OFF'; vc = settings.largeText ? 8 : 4; }
         else if (r === 'REDUCE MOTION') { v = settings.reduceMotion ? 'ON' : 'OFF'; vc = settings.reduceMotion ? 8 : 4; }
-        else if (r === 'HEARTBEAT') { v = settings.heartbeat !== false ? 'ON' : 'OFF'; vc = settings.heartbeat !== false ? 4 : 8; }
+        else if (r === 'HEARTBEAT') { v = settings.heartbeat !== false ? 'ON' : 'OFF'; vc = settings.heartbeat !== false ? 8 : 4; }
         else if (r === 'HIGH CONTRAST') { v = settings.highContrast ? 'ON' : 'OFF'; vc = settings.highContrast ? 8 : 4; }
         else if (r === 'BAR NUMBERS') { v = settings.hudNumbers ? 'ON' : 'OFF'; vc = settings.hudNumbers ? 8 : 4; }
         else if (r === 'TEXT SPEED') { v = settings.textSpeed.toUpperCase(); }

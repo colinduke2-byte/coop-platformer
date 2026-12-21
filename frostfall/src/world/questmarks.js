@@ -20,6 +20,13 @@ export function nearestOf(list, from) {
   return best;
 }
 
+// Herbs picked since this map was loaded (they are back on the next visit), so a marker does not stay on the empty spot.
+const picked = new Set();
+onStateReset(() => picked.clear());
+export function notePicked(map, x, y) { picked.add(`${map}:${x},${y}`); }
+export const isPicked = (map, x, y) => picked.has(`${map}:${x},${y}`);
+export const clearPicked = () => picked.clear();
+
 // WQ6: a random event (trader, wounded traveller, raid) marks itself here, never on the player's own waypoint. Not saved;
 // cleared on every map load. The HUD and the map draw it in its own colour (EVENT_MARK_COL).
 export const EVENT_MARK_COL = 12;

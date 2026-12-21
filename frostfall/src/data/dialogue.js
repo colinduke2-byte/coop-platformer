@@ -232,6 +232,9 @@ export async function mirra() {
       checkHerbs();
       return;
     }
+  } else if (hq.status === 'ready' && (count('snowberry') < 5 || count('frost_lily') < 3)) {     // sold or stashed since
+    hq.status = 'active';
+    await say(MIRRA, 'Bring me five snowberries and three frost lilies and I will teach you.');
   } else if (hq.status === 'ready') {
     await say(MIRRA, 'Oh, bless you. Let me see... perfect.');
     removeItem('snowberry', 5); removeItem('frost_lily', 3);

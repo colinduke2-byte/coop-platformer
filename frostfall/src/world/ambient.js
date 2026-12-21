@@ -141,7 +141,7 @@ export const ambientMethods = {
     if (!this.def.stream) return;
     for (let i = 0; i < 3; i++) {
       const spot = this.freeSpotNear(90, 150); if (!spot) continue;
-      const e = this.addEnemy('wisp', spot.x, spot.y, { tier: Math.min(3, Math.floor((spot.y / 16) / 40)), elite: true });
+      const e = this.addEnemy('wisp', spot.x, spot.y, { tier: this.tierHere(spot.x / 16, spot.y / 16), elite: true });
       e.alert(true);
     }
   },

@@ -59,6 +59,7 @@ export function buildBarrow(seed, idx, tier, o = {}) {
     rooms.push(room);
     prevX = room.cx; y = ry - 3;
   }
+  { let traps = 0; for (const r of rooms) if (r.kind === 'trap' && traps++) r.kind = 'treasure'; }      // the scene holds one rune puzzle per map
   g.dress('crypt');
   const out = { grid: g.t, w: W, h: H };
   const mobs = theme.mobs;

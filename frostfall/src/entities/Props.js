@@ -7,6 +7,7 @@ import { fadeOut, fadeIn } from '../systems/fade.js';
 import { sfx } from '../audio/sfx.js';
 import Phaser from 'phaser';
 import { travelMenu } from '../world/travel.js';
+import { notePicked } from '../world/questmarks.js';
 import { addItem } from '../systems/inventory.js';
 import { recalc } from '../systems/stats.js';
 import { LORE } from '../data/lore.js';
@@ -117,6 +118,7 @@ export class Herb extends Phaser.GameObjects.Image {
   label() { return 'E: GATHER'; }
   interact() {
     this.gone = true;
+    notePicked(this.scene.mapId, Math.floor(this.ix / 16), Math.floor(this.iy / 16));
     addItem(this.item);
     sfx.play('pickup');
     this.scene.fx.puff(this.x, this.y, this.item === 'snowberry' ? 11 : 15, 6, 30, 0.4);

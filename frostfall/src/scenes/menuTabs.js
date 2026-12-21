@@ -37,7 +37,7 @@ export function tabs(m) {
         m.nav(l.length, ROWS);
         if (keys.pressed('interact') && l.length) {
           const id = l[m.cursor];
-          if (['active', 'ready', 'relic'].includes(S.quests[id].status)) { S.tracked = id; sfx.play('select'); bus.emit('toast', 'TRACKING: ' + QUESTS[id].title.toUpperCase(), 15); m.dirty = true; }
+          if (['active', 'ready', 'relic', 'sell'].includes(S.quests[id].status)) { S.tracked = id; sfx.play('select'); bus.emit('toast', 'TRACKING: ' + QUESTS[id].title.toUpperCase(), 15); m.dirty = true; }
         }
       },
       render() {

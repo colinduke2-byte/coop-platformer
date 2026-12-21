@@ -38,7 +38,7 @@ export function trophyTab(m) {
           g.fillStyle(C[0]); g.fillRect(246, y, 62, 7); g.fillStyle(C[1]); g.fillRect(247, y + 1, 60, 5); g.fillStyle(C[FACTIONS[f].col]); g.fillRect(247, y + 1, Math.round(60 * v / 100), 5);
         });
       }
-      m.T(132, 146 + D, `${trophyCount()} / ${TROPHIES.length}`, 15);
+      m.T(132, 143 + D, `${trophyCount()} / ${TROPHIES.length}`, 15);
     },
   };
 }

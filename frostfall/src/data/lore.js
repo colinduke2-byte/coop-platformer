@@ -118,7 +118,7 @@ export const BEASTS = {
   leech: { name: 'Fen Leech', desc: 'Fat, fast and poisonous. Comes in swarms and hides in the shallows.', weak: 'Fire.' },
   mudlurker: { name: 'Mud Lurker', desc: 'A thing the colour of the bog that waits motionless until you step too near.', weak: 'Fire.' },
   miremother: { name: 'The Mire Mother', desc: 'She lost her children to the fen and has wept for them ever since. Two phases; the second is a flood of spikes and poison.', weak: 'Fire. Frost does little.' },
-  thunderbird: { name: 'Thunderbird', desc: 'A great grey bird that rides the storm and dives at anything that moves. Its feathers crackle.', weak: 'Fire, frost. Immune to lightning.' },
+  thunderbird: { name: 'Thunderbird', desc: 'A great grey bird that rides the storm and dives at anything that moves. Its feathers crackle.', weak: 'Fire. Immune to lightning.' },
   mammoth: { name: 'Wild Mammoth', desc: 'A shaggy giant that will charge through anything. Its blows smash a raised shield.', weak: 'Fire. Roll sideways.' },
   nomad: { name: 'Clan Raider', desc: 'A fighter of the Stormcrown clans, wrapped in furs and difficult to scare.', weak: 'None in particular.' },
   nomadshaman: { name: 'Storm Shaman', desc: 'A clan weather-reader who calls lightning down on where you stand. Watch the ground.', weak: 'Fire. Immune to lightning.' },

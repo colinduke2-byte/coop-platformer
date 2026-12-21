@@ -6,7 +6,8 @@ import { getRegion } from '../data/maps.js';
 import { ENEMIES } from '../data/enemies.js';
 import { REGIONS } from '../data/regions.js';
 import { REGION_DEFS } from './worldgen.js';
-import { fromOn, nearestOf } from './questmarks.js';
+import { fromOn, nearestOf, isPicked } from './questmarks.js';
+import { isGone } from '../systems/bless.js';
 import { routePos } from './roamers.js';
 
 const mapOf = (rid) => REGIONS[rid]?.map || rid;
@@ -17,8 +18,8 @@ const at = (rid, p) => (p ? { map: mapOf(rid), x: p.x, y: p.y } : null);
 export function huntSpots(rid, kinds) {
   const want = new Set(Array.isArray(kinds) ? kinds : [kinds]), reg = getRegion(rid);
   const camps = new Map(), roam = [];
-  for (const e of reg.entities) {
-    if (e.t !== 'enemy' || !want.has(e.kind)) continue;
+  for (const [i, e] of reg.entities.entries()) {
+    if (e.t !== 'enemy' || !want.has(e.kind) || isGone(`${mapOf(rid)}:${i}`)) continue;     // killed and not back yet
     if (e.camp) { if (!S.bounty?.[e.camp] && !camps.has(e.camp)) { const p = reg.pois.find((q) => q.id === e.camp); if (p) camps.set(e.camp, { x: p.x, y: p.y + 2 }); } }
     else roam.push({ x: e.x, y: e.y });
   }
@@ -32,7 +33,7 @@ export const droppers = (item) => Object.keys(ENEMIES).filter((k) => ENEMIES[k]?
 export function gatherTarget(rid, item) {
   const reg = getRegion(rid);
   const night = item === 'moonpetal';           // moonpetals are the Reach's every ninth herb, and only show after dark
-  const herbs = reg.entities.filter((e, i) => e.t === 'herb' && (night ? i % 9 === 0 : e.item === item));
+  const herbs = reg.entities.filter((e, i) => e.t === 'herb' && !isPicked(mapOf(rid), e.x, e.y) && (night ? i % 9 === 0 : e.item === item));
   if (herbs.length) return at(rid, nearestOf(herbs, from(rid)));
   const ks = droppers(item);
   return ks.length ? huntTarget(rid, ks) : null;

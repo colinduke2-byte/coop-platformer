@@ -69,7 +69,7 @@ export const killMethods = {
   // A barrow champion falling counts as clearing that barrow.
   onChampionDown(en) {
     if (!/^barrow\d/.test(this.mapId) || !en.champion) return;
-    S.run.barrows++;
+    S.run.barrows++; S.bounty[this.mapId] = true;
     completeContract(this.mapId, this);
     bus.emit('toast', 'THE BARROW GUARDIAN FALLS', 13);
   },

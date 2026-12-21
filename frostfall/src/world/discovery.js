@@ -70,7 +70,7 @@ export const discoveryMethods = {
     const paid = addGold(R[0] + R[1] * (p.tier || 0), { quiet: true });      // PR-16: addGold applies the modifiers once
     bus.emit('discover', { name: placeName(p), top: how, line: `+${paid} GOLD  ${discoveredCount()} PLACES FOUND` });
     sfx.play('discover');
-    for (const fn of placeHooks) fn(this.mapId, p);
+    for (const fn of placeHooks) fn(id.slice(0, id.lastIndexOf(':')), p);
     return true;
   },
 };

@@ -39,6 +39,7 @@ export default class TitleScene extends Phaser.Scene {
 
   create() {
     this.cameras.main.setBackgroundColor(0x0b0e1a);
+    this.slotMode = null; this.ngMode = this.optMode = this.howMode = this.dailyMode = false;      // the scene object is reused: no sub-screen is open yet
     // VX-24: drifting mountains, an aurora, the hero by a campfire on a rise, and a hand-shaded logo (art/scenery.js)
     this.backdrop = new TitleBackdrop(this);
     const g = this.add.graphics().setDepth(0);
@@ -78,9 +79,10 @@ export default class TitleScene extends Phaser.Scene {
     this.verTxt = ver;
     // mouse: hover to pick, click to confirm
     const rowAt = (p) => this.texts.findIndex((t) => p.x >= t.x - 14 && p.x <= t.x + t.width + 6 && p.y >= t.y - 2 && p.y <= t.y + 11);
-    this.input.on('pointermove', (p) => { if (this.slotMode || this.ngMode || this.warm > 0) return; const i = rowAt(p); if (i >= 0 && !this.items[i].off && i !== this.sel) { this.sel = i; sfx.play('move'); } });
+    this.input.on('pointermove', (p) => { if (this.slotMode || this.ngMode || this.optMode || this.howMode || this.dailyMode || this.warm > 0) return; const i = rowAt(p); if (i >= 0 && !this.items[i].off && i !== this.sel) { this.sel = i; sfx.play('move'); } });
     this.input.on('pointerdown', (p) => {
       if (this.warm > 0) return;
+      if (this.optMode) { const i = Math.floor((p.y - 25) / 9); if (i >= 0 && i < this.optRows.length && p.x > 15 && p.x < W - 15) { this.optSel = i; this.optAdjust(1); if (this.optMode) this.refreshOptions(); } return; }
       if (this.ngMode) { const i = this.ngRows.findIndex((t) => p.y >= t.y - 2 && p.y <= t.y + 10); if (i >= 0) { this.ngSel = i; keys._press(BINDINGS.interact[0]); setTimeout(() => keys._release(BINDINGS.interact[0]), 60); } return; }
       if (this.slotMode) { const i = this.slotTxt.findIndex((t) => p.y >= t.y - 2 && p.y <= t.y + 19); if (i >= 0) { if (i !== this.slotSel) { this.slotSel = i; this.slotArm = null; this.refreshSlots(); return; } keys._press(BINDINGS.interact[0]); setTimeout(() => keys._release(BINDINGS.interact[0]), 60); } return; }
       const i = rowAt(p);

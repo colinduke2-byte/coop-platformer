@@ -135,7 +135,7 @@ export async function buyMenu(who, wares) {
 export const isPrecious = (id) => rarityIndex(ITEMS[id] || {}) >= 2 || !!setOf(id) || !!ITEMS[id]?.unique || (S.upgrades?.[id] || 0) > 0 || !!S.enchants?.[id] || !!S.runes?.[id] || !!S.sockets?.[id]?.some(Boolean);
 const wornN = (id) => Object.values(S.equip).filter((e) => e === id).length;       // 2 when a pair is held, one in each hand
 export function sellable() {
-  return Object.keys(S.inv).filter((id) => ITEMS[id] && ITEMS[id].type !== 'quest' && (S.inv[id] > wornN(id)));
+  return Object.keys(S.inv).filter((id) => ITEMS[id] && ITEMS[id].type !== 'quest' && (S.inv[id] > wornN(id)) && !(id === 'kragnar_core' && !S.flags.emberforged));     // the Emberforge needs one, and there are only two
 }
 // Junk: trade goods with no use (hides, tusks, oil...). One row at the top of the sell list sells all of it.
 export const junkItems = () => sellable().filter((id) => ITEMS[id].type === 'junk' || ITEMS[id].junk);
@@ -286,7 +286,7 @@ export async function gearUpgradeMenu(who, cap = 3) {
     if (!have.length) { await say(who, 'You carry nothing I can improve.'); return; }
     const canMove = UPGRADE_SLOTS.some(([slot]) => transferSources(slot).length);
     const c = await choose([...have.map(([slot, name]) => `${name}: ${ITEMS[S.equip[slot]].name}${S.upgrades?.[S.equip[slot]] ? ' +' + S.upgrades[S.equip[slot]] : ''}`), ...(canMove ? ['Transfer a temper'] : []), 'Back']);
-    if (canMove && c === have.length) { await transferMenu(who, cap); continue; }
+    if (canMove && c === have.length) { await transferMenu(who, cap); if (TABS.next != null) return; continue; }
     if (c >= have.length) return;
     await upgradeMenu(who, have[c][0], cap);
     if (TABS.next != null) return;                 // the player tabbed to another smith screen
@@ -315,6 +315,9 @@ export async function enchantMenu(who) {
     title: 'ENCHANT: ' + ITEMS[id].name.toUpperCase(), hint: 'E ENCHANT   ESC DONE', rows,
     onSelect: (i, ui) => {
       const e = ENCHANTS[i];
+      const cur = S.enchants[S.equip.weapon], base = ITEMS[id].elem;
+      if (cur?.type === e.type) { sfx.play('deny'); ui.say('THAT ENCHANT IS ALREADY ON IT', 4); return; }
+      if (!cur && base?.type === e.type && base.power >= e.power) { sfx.play('deny'); ui.say(`ITS OWN ${base.type.toUpperCase()} IS STRONGER`, 11); return; }
       if (S.gold < e.gold || count(e.mat) < e.n) { sfx.play('deny'); ui.say(`NEED ${e.n} ${ITEMS[e.mat].name.toUpperCase()} AND ${e.gold} GOLD`, 11); return; }
       const ownEl = ITEMS[id].elem;            // PR-13: overwriting the weapon's own element asks first
       if (ownEl && ownEl.type !== e.type && !S.enchants[S.equip.weapon] && !ui.confirm('ench:' + id + e.type, `REPLACE ITS OWN ${ownEl.type.toUpperCase()}? E AGAIN`)) return;

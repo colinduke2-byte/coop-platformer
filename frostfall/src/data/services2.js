@@ -9,7 +9,7 @@ import { addItem } from '../systems/inventory.js';
 import { saveGame } from '../systems/save.js';
 import { advanceTime } from '../systems/moon.js';
 import { getRegion } from './maps.js';
-import { regionOfMap } from './regions.js';
+import { regionOfMap, spotOnRegion } from './regions.js';
 import { fogDims } from '../scenes/menuMap.js';
 import { HIDDEN, placeName } from '../world/discovery.js';
 import { fadeOut, fadeIn, sleep } from '../systems/fade.js';
@@ -20,34 +20,35 @@ const pay = (g) => { if (S.gold < g) return false; S.gold -= g; sfx.play('coin')
 
 // A rumour: name an undiscovered place nearby, mark it on the map and set a waypoint.
 export async function rumour(who, price = 30) {
-  const g = gameScene(), reg = getRegion(regionOfMap(S.map));
-  const left = (reg.pois || []).filter((p) => !HIDDEN.has(p.kind) && p.kind !== 'rest' && !S.discovered?.[S.map + ':' + p.id]);
+  const g = gameScene(), here = g?.mapId || S.map, reg = getRegion(regionOfMap(here)), { map, x: px, y: py } = spotOnRegion(here, reg, g?.player);     // inns stand in towns: news is about the land outside
+  const left = (reg.pois || []).filter((p) => !HIDDEN.has(p.kind) && p.kind !== 'rest' && !S.discovered?.[map + ':' + p.id]);
   if (!g || !left.length) { await say(who, 'I have told you every place I know in these lands. The rest is for you to find.'); return false; }
   if (!pay(price)) { await say(who, `News costs ${price} gold, friend.`); return false; }
-  const px = g.player.x / 16, py = g.player.y / 16;
   left.sort((a, b) => Math.hypot(a.x - px, a.y - py) - Math.hypot(b.x - px, b.y - py));
   const p = left[Math.min(left.length - 1, Math.floor(Math.random() * 3))];
   const ang = Math.atan2(p.y - py, p.x - px), dir = DIRS8[(Math.round(ang / (Math.PI / 4)) + 8) % 8], paces = Math.round(Math.hypot(p.x - px, p.y - py) / 5) * 5;
-  await say(who, `${dir.charAt(0) + dir.slice(1).toLowerCase()}, about ${paces} paces from here: ${placeName(p).toLowerCase()}. I have marked it for you.`);
-  g.discover(p, S.map + ':' + p.id, 'A RUMOUR');
-  S.flags.waypoint = { map: S.map, x: p.x, y: p.y };
+  await say(who, `${dir.charAt(0) + dir.slice(1).toLowerCase()}, about ${paces} paces from ${map === here ? 'here' : 'the gate'}: ${placeName(p).toLowerCase()}. I have marked it for you.`);
+  g.discover(p, map + ':' + p.id, 'A RUMOUR');
+  S.flags.waypoint = { map, x: p.x, y: p.y };
   return true;
 }
 
 // A chart: reveals the map around you out to `radius` tiles and marks the places of note inside it.
 export function revealChart(g, radius) {
-  const px = g.player.x / 16, py = g.player.y / 16, { cw, ch } = fogDims(g.built.w, g.built.h);
+  const reg = getRegion(regionOfMap(g.mapId)), { map, x: px, y: py } = spotOnRegion(g.mapId, reg, g.player), { cw, ch } = fogDims(reg.w, reg.h);
+  const fog = map === g.mapId ? g.fogArr : (S.fog[map] || '').padEnd(cw * ch, '0').split('');
+  const sought = new Set(Object.values(S.flags.noteTargets || {}).map((t) => t.id));     // a page's place must still be found on foot, or its quest never ends
   let chunks = 0, places = 0;
   for (let cy = 0; cy < ch; cy++) for (let cx = 0; cx < cw; cx++) {
     if (Math.hypot(cx * 2 + 1 - px, cy * 2 + 1 - py) > radius) continue;
     const i = cy * cw + cx;
-    if (g.fogArr[i] !== '1') { g.fogArr[i] = '1'; chunks++; }
+    if (fog[i] !== '1') { fog[i] = '1'; chunks++; }
   }
-  S.fog[g.mapId] = g.fogArr.join('');
+  S.fog[map] = fog.join('');
   S.discovered = S.discovered || {};
-  for (const p of g.built.pois || []) {
-    if (HIDDEN.has(p.kind) || Math.hypot(p.x - px, p.y - py) > radius) continue;
-    const id = g.mapId + ':' + p.id;
+  for (const p of reg.pois || []) {
+    if (HIDDEN.has(p.kind) || sought.has(p.id) || Math.hypot(p.x - px, p.y - py) > radius) continue;
+    const id = map + ':' + p.id;
     if (!S.discovered[id]) { S.discovered[id] = 1; places++; }
   }
   return { chunks, places };

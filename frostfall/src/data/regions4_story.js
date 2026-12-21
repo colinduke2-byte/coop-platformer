@@ -91,7 +91,7 @@ function chain(c) {
   });
   SCRIPTS[c.npc] = async function () {
     const cur = c.steps.find((st) => S.quests[st.qid].status !== 'done');
-    if (!cur) { if (prev) return prev(); await say(c.who, cyc(c.key, c.idle)); return; }
+    if (!cur) { if (prev) { const k = 'said_' + c.key; if (!S.flags[k]) { S.flags[k] = true; await say(c.who, c.idle[0]); } return prev(); } await say(c.who, cyc(c.key, c.idle)); return; }
     const q = S.quests[cur.qid], prevDone = cur === c.steps[0] ? (!c.gate || c.gate()) : true;
     if (q.status === 'active' && goalDone(cur.goal, q)) {
       for (const l of cur.thanks) await say(c.who, l);
@@ -105,7 +105,7 @@ function chain(c) {
       if (yes === 0) {
         startQuest(cur.qid); S.quests[cur.qid].base = cur.goal.kills ? (S.kills[cur.goal.kills[0]] || 0) : 0; await say(c.who, cur.go);
         if (cur.instant) { for (const l of cur.thanks) await say(c.who, l); if (cur.after) await cur.after(); cur.pay(); finishQuest(cur.qid); }   // a decision step: decide now, no second visit
-      }
+      } else if (prev) return prev();        // not today: they still trade and talk
       return;
     }
     if (q.status === 'active') { await say(c.who, cur.progress); if (prev) await prev(); return; }

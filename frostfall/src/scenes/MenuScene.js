@@ -87,6 +87,7 @@ export default class MenuScene extends Phaser.Scene {
     this.warm = 2;                                 // ignore input for the first frames (the opening key is still "pressed")
     this.sort = memory.sort || 0;
     this.info = false;
+    this.dropArm = null; this.paneKey = null; this.paneMore = 0; this.xHeld = 0; this.lastClick = null;      // the scene object is reused
   }
 
   get gs() { return this.scene.get('Game'); }
@@ -247,6 +248,7 @@ export default class MenuScene extends Phaser.Scene {
   }
 
   go(t) {
+    keys.wheel = 0;
     this.tab = t; this.cursor = 0; this.scroll = 0; this.dirty = true; this.paneMore = 0; this.dropArm = null; this.info = false;
     memory.page[this.groups[this.groupOf(t)].name] = this.tabs[t].name;
     sfx.play('move');
@@ -408,11 +410,12 @@ export default class MenuScene extends Phaser.Scene {
   // ---------------------------------------------------------------- the pack
   renderItems() {
     const g = this.bg, L = LAYOUT, worn = this.worn();
+    { const n = this.listLen(); this.cursor = Math.min(this.cursor, Math.max(0, n - 1)); this.scroll = Math.max(0, Math.min(this.scroll, n - ROWS)); }      // the last of a stack was used or dropped
     const list = this.inventory(), sid = this.selectedId(), sit = sid && ITEMS[sid];
     // the help line says what E does to the selected thing
     {
       const eq = sid && Object.values(S.equip).includes(sid);
-      const verb = !sit ? '' : SLOT_OF[sit.type] ? (eq ? 'E TAKE OFF' : 'E EQUIP') + (sit.type === 'weapon' && !eq ? '  F OFFHAND' : '')
+      const verb = !sit ? '' : SLOT_OF[sit.type] ? (eq ? (sit.type === 'weapon' && S.equip.weapon !== sid && !worn ? 'E MAIN HAND  F TAKE OFF' : 'E TAKE OFF') : 'E EQUIP') + (sit.type === 'weapon' && !eq ? '  F OFFHAND' : '')
         : { potion: 'E DRINK', elixir: 'E DRINK', food: 'E EAT', tome: 'E READ', note: 'E READ', map: 'E READ', whistle: 'E CALL' }[sit.type] || '';
       const canDrop = sit && !eq && sit.type !== 'quest' && sit.type !== 'note', pad = padActive();
       // on a pad the drop is "hold X", folded into the off-hand hint for one-handed weapons so the line keeps four hints

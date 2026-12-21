@@ -472,7 +472,7 @@ export default class GameScene extends Phaser.Scene {
     this.askingStat = true;
     await runScript(async () => {
       while (S.pendingStat > 0) {
-        await say('LEVEL ' + S.charLevel, `Choose an attribute to raise by 6. You also earned a perk point: open the pack (${prompt('KeyI')}), then PERKS.`);
+        await say('LEVEL ' + S.charLevel, `Choose an attribute to raise by 6. You also earned a perk point: spend it in the menu (${prompt('KeyI')}) under CHARACTER > PERKS.`);
         const c = await choose(['+6 HEALTH', '+6 MAGIC', '+6 STAMINA']);
         if (c === 0) S.bonusHp += 6; else if (c === 1) S.bonusMp += 6; else S.bonusSp += 6;
         S.pendingStat--;

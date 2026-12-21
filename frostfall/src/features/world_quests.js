@@ -51,7 +51,7 @@ registerListener('scene:game', (sc) => {
   if (sc.mapId !== 'fens' || q.status !== 'active') return;
   thiefClues().forEach((p, i) => {
     if (i < (q.clues || 0)) return;
-    const sg = new Sign(sc, (p.x + 0.5) * T, (p.y + 4.5) * T, CLUE_TEXT[i]);
+    const sg = new Sign(sc, (p.x - 1.5) * T, (p.y + 3.5) * T, CLUE_TEXT[i]);
     const read = sg.interact.bind(sg);
     sg.interact = async (...a) => { const r = await read(...a); if ((q.clues || 0) === i) { q.clues = i + 1; bus.emit('toast', `A CLUE (${q.clues}/3)`, 13); sfx.play('quest'); if (q.clues === 3) sc.rqThief?.(); } return r; };
     sg.label = () => 'E: LOOK CLOSER';
@@ -71,6 +71,8 @@ registerListener('scene:game', (sc) => {
   const t = glassTrail();
   const marks = t.pts.map((p) => { const g = sc.add.graphics().setDepth((p.y + 0.5) * T + 1); g.fillStyle(0x9ad8e8, 0.9); for (const [dx, dy] of [[-3, 0], [3, -3], [-3, -6]]) g.fillRect((p.x + 0.5) * T + dx, (p.y + 0.5) * T + dy, 2, 3); return g; });
   sc.rqPrints = { pts: t.pts, end: t.end, marks };
+  // all six found, but she still lives (you died to her, left, or loaded the game): she waits at the end of the trail
+  if ((q.prints || 0) >= t.pts.length && !isGone('glasswood:rq_stag')) sc.pend.push({ spec: { kind: 'glassstag', tier: 3, elite: true, champion: true, named: 'The Shardmother', rq: 'glassprints' }, key: 'glasswood:rq_stag', wx: (t.end.x + 0.5) * T, wy: (t.end.y + 3.5) * T, live: null });
 }, 'worldQuestGlass');
 
 // ---- the Coast: the pilgrim; the Stormcrown: the waves

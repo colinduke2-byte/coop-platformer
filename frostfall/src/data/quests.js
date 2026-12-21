@@ -74,9 +74,9 @@ export const QUESTS = {
     title: "Asta's Locket",
     giver: 'Asta the child',
     desc: 'Bandits took a silver locket from Asta\'s mother. Find it in the bandit camp. What you do with it is up to you.',
-    short: (q) => (q.status === 'relic' ? 'Decide the locket\'s fate' : 'Find the locket in the camp'),
+    short: (q) => (q.status === 'relic' ? 'Decide the locket\'s fate' : q.status === 'sell' ? 'Sell the locket to Mirra' : 'Find the locket in the camp'),
     objectives: (q) => [
-      { t: 'Find the locket in the bandit camp', done: q.status === 'relic' || q.status === 'done' },
+      { t: 'Find the locket in the bandit camp', done: ['relic', 'sell', 'done'].includes(q.status) },
       { t: 'Return it to Asta... or not', done: q.status === 'done' },
     ],
   },
@@ -141,7 +141,7 @@ export const QUESTS = {
     short: (q) => (q.status === 'relic' ? 'Bring the Frostheart to Sigrid' : S.flags.crypt ? 'Defeat Jarl Valdrek' : 'Find the crypt in the forest'),
     objectives: (q) => [
       { t: 'Find the crypt gate in the Pine Forest', done: !!S.flags.crypt },
-      { t: 'Defeat Jarl Valdrek and take the Frostheart', done: q.status === 'relic' || q.status === 'done' },
+      { t: 'Defeat Jarl Valdrek and take the Frostheart', done: ['relic', 'sell', 'done'].includes(q.status) },
       { t: 'Decide the Frostheart\'s fate with Sigrid', done: q.status === 'done' },
     ],
   },
@@ -177,8 +177,8 @@ export const TARGETS = {
   wolves: (q) => (q.status === 'ready' ? { map: 'village', x: 7, y: 11 } : { map: 'forest', x: 12, y: 10 }),
   king: (q) => (q.status === 'relic' ? { map: 'village', x: 19, y: 9 } : S.flags.crypt ? { map: 'crypt', x: 15, y: 4 } : { map: 'forest', x: 46, y: 3 }),
   herbs: (q) => (q.status === 'ready' ? { map: 'village', x: 32, y: 10 } : { map: 'forest', x: 20, y: 17 }),
-  locket: (q) => (q.status === 'relic' ? { map: 'village', x: 24, y: 19 } : { map: 'forest', x: 50, y: 26 }),
-  company: (q) => (q.status === 'ready' ? { map: 'village', x: 10, y: 12 } : { map: 'keep', x: 20, y: 4 }),
+  locket: (q) => (q.status === 'relic' ? { map: 'village', x: 26, y: 21 } : q.status === 'sell' ? { map: 'village', x: 32, y: 10 } : { map: 'forest', x: 50, y: 26 }),
+  company: (q) => (q.status === 'ready' || (S.flags.warlordDead && !(S.follower && S.companion !== 'pell')) ? { map: 'village', x: 10, y: 12 } : { map: 'keep', x: 20, y: 4 }),
   trail: (q) => (q.status === 'ready' ? { map: 'village', x: 7, y: 11 } : roamTarget('elk')),
   toll: (q) => (q.status === 'ready' ? { map: 'village', x: 10, y: 16 } : roamTarget('troll')),
   alpha: (q) => (q.status === 'ready' ? { map: 'village', x: 7, y: 11 } : { map: 'pass', x: 24, y: 6 }),     // Grimfang's den at the top of the pass (was 36, 8: the east side corridor)
@@ -192,4 +192,4 @@ export function trackedId() {
 }
 
 export const quest = (id) => S.quests[id];
-export const activeQuestIds = () => Object.keys(QUESTS).filter((id) => ['active', 'ready', 'relic'].includes(S.quests[id]?.status));
+export const activeQuestIds = () => Object.keys(QUESTS).filter((id) => ['active', 'ready', 'relic', 'sell'].includes(S.quests[id]?.status));

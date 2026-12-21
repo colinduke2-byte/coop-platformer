@@ -4,7 +4,7 @@ import { bus } from './bus.js';
 import { sfx } from '../audio/sfx.js';
 import { startQuest, finishQuest } from './quests.js';
 import { getRegion } from '../data/maps.js';
-import { regionOfMap } from '../data/regions.js';
+import { regionOfMap, spotOnRegion } from '../data/regions.js';
 import { HIDDEN, onPlaceDiscovered } from '../world/discovery.js';
 import { addGold, addItem } from './inventory.js';
 import { makeGenItem } from './genloot.js';
@@ -21,10 +21,9 @@ export function readNote(id, gs) {
   const N = NOTES[id];
   if (!N || !S.inv[id]) return false;
   if (S.quests[N.quest].status === 'active') { bus.emit('toast', 'YOU ARE ALREADY FOLLOWING THAT PAGE', 4); sfx.play('nostamina'); return false; }
-  const map = gs?.mapId || S.map, rid = regionOfMap(map), reg = getRegion(rid);
+  const here = gs?.mapId || S.map, reg = getRegion(regionOfMap(here)), { map, x: px, y: py } = spotOnRegion(here, reg, gs?.player);     // read in a town or a cave: the page still speaks of the land outside
   const left = (reg.pois || []).filter((p) => p.kind === N.kind && !S.discovered?.[map + ':' + p.id]);
   if (!left.length) { bus.emit('toast', 'THE INK IS TOO FADED TO READ HERE', 4); sfx.play('nostamina'); return false; }
-  const px = gs ? gs.player.x / 16 : reg.w / 2, py = gs ? gs.player.y / 16 : reg.h / 2;
   left.sort((a, b) => Math.hypot(a.x - px, a.y - py) - Math.hypot(b.x - px, b.y - py));
   const p = left[Math.min(left.length - 1, N.one)];
   S.inv[id]--; if (S.inv[id] <= 0) delete S.inv[id];
@@ -40,7 +39,7 @@ export function readNote(id, gs) {
 export function noteDiscovered(mapId, p) {
   for (const N of Object.values(NOTES)) {
     const t = targets()[N.quest] || (N.quest === 'smugglers' ? S.flags.noteCache : null);
-    if (!t || S.quests[N.quest].status !== 'active' || t.map !== mapId || t.id !== p.id) continue;
+    if (!t || S.quests[N.quest].status !== 'active' || regionOfMap(t.map) !== regionOfMap(mapId) || t.id !== p.id) continue;
     addGold(N.gold[0] + N.gold[1] * (p.tier || 0)); addItem(makeGenItem((p.tier || 0) + 1, Math.random, 1));
     finishQuest(N.quest); delete targets()[N.quest]; if (N.quest === 'smugglers') delete S.flags.noteCache;
     if (S.flags.waypoint && S.flags.waypoint.x === p.x && S.flags.waypoint.y === p.y) delete S.flags.waypoint;

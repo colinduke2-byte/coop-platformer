@@ -89,7 +89,7 @@ Skills level **by use** (five of them), so use what you want to improve:
 ## 5. The world
 
 ### The Hollow Reach (start)
-A large open land of forest, ruins, camps, dens, standing stones, hamlets, watchtowers and **barrows** (generated dungeons). Everything you clear stays cleared; the map fills in as you explore. Use **campfires** to rest and fast travel.
+A large open land of forest, ruins, camps, dens, standing stones, hamlets, watchtowers and **barrows** (generated dungeons). Cleared places stay on your record, but every few days a new, tougher crew retakes one in each region; clearing it again pays. The map fills in as you explore. Use **campfires** to rest and fast travel.
 
 - **Bounty board** in the village: repeatable jobs for gold.
 - **Hamlets** have trappers, fishers and prospectors with their own jobs.
@@ -119,7 +119,7 @@ Three open as the story progresses (see section 6). **The Weeping Fens, the Stor
 
 Gear sets (two or three matching pieces) give a bonus: Emberforged, the Court, Delvers, Wardens, Prism, Deepforged, Tide-Guild. Storms chill you unless you wear warm armour or stand by a fire. Silver weapons and daylight both hurt the undead. Moonpetals only bloom at night.
 
-Every hub has a tailor; hamlet stalls rent a bed (20g). Torn maps, pilgrim letters and hunters' journals dropped by bandits and beasts each name a place near you. In Pause > System, Q jumps between pages.
+Most hubs have a tailor (not Greenhollow or Amberwell); hamlet stalls rent a bed (20g). Torn maps, pilgrim letters and hunters' journals dropped by bandits and beasts each name a place near you. In Pause > System, Q jumps between pages.
 
 Each region has its own camps, caves, hamlets, loot and a boss. Check the **map tab** and press **R** to cycle regions.
 
