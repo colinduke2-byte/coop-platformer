@@ -58,11 +58,12 @@ export const companionMethods = {
   summonNemesis() {
     const n = S.nemesis;
     if (!ENEMIES[n.kind]) { delete S.nemesis; return; }
+    if ((n.map || 'forest') !== this.mapId) return;              // it waits in the region where you fell
     let x = n.x, y = n.y;
     for (let k = 0; k < 24 && (this.solidAt(x, y) || this.solidAt(x + 8, y) || this.solidAt(x, y + 8)); k++) { x = n.x + (Math.random() - 0.5) * 12 * (1 + k); y = n.y + (Math.random() - 0.5) * 12 * (1 + k); }
     const spec = { kind: n.kind, tier: Math.min(3, (n.tier || 0) + 1), elite: true, nemesis: true, kills: n.kills, roam: true };
     this.pend.push({ spec, key: null, wx: x, wy: y, live: null, kind: n.kind });
-    S.flags.waypoint = { map: 'forest', x: Math.floor(x / T), y: Math.floor(y / T) };
+    if (!S.flags.waypoint || S.flags.waypoint.nem) S.flags.waypoint = { map: this.mapId, x: Math.floor(x / T), y: Math.floor(y / T), nem: true };      // never over your own
     this.time.delayedCall(1800, () => bus.emit('toast', `YOUR NEMESIS WAITS: ${ENEMIES[n.kind].name.toUpperCase()}`, 11));
   },
 };

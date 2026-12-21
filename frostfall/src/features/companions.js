@@ -41,6 +41,7 @@ registerTicker('companionShots', (sc) => {
     if (sh.done || !sh.enemyOwned || !sh.body) continue;
     const b = sh.body;
     for (const c of comps) {
+      if (!c.active || !c.body || c.downed) continue;         // the Spirit Wolf is destroyed the moment it falls
       const r = c.hurtRect;
       if (b.right < r.x || b.x > r.right || b.bottom < r.y || b.y > r.bottom) continue;
       if (c.hurt(sh.dmg, sh.x - b.velocity.x * 0.1, sh.y - b.velocity.y * 0.1, { kb: 70 })) { sh.finish(); break; }
@@ -56,6 +57,6 @@ registerTicker('companionZones', (sc, dt) => {
   for (const z of sc.zones) {
     if (z.compDone || z.t - dt > 0) continue;
     z.compDone = true;
-    for (const c of comps) if (Math.hypot(c.body.center.x - z.x, c.body.center.y - z.y) < z.r + 3) c.hurt(z.dmg, z.x, z.y, { kb: 110 });
+    for (const c of comps) if (c.active && c.body && !c.downed && Math.hypot(c.body.center.x - z.x, c.body.center.y - z.y) < z.r + 3) c.hurt(z.dmg, z.x, z.y, { kb: 110 });
   }
 }, CORE_ORDER.zones - 3);

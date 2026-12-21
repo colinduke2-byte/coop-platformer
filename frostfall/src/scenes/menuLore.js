@@ -43,7 +43,7 @@ export function loreTab(m) {
     seen.sort((a, b) => GROUP_ORDER.indexOf(tipGroup(a)) - GROUP_ORDER.indexOf(tipGroup(b)));
     for (const id of seen) out.push({ k: 'guide', id, group: tipGroup(id), title: TIP_TITLE[id] || (ENEMIES[id]?.name || id).toUpperCase(), text: tipText(id).replace(/\n/g, ' ') });
     for (const [id, it] of Object.entries(ITEMS)) {
-      if (it.hidden) continue;
+      if (it.hidden || it.gen || it.instOf) continue;
       if (!S.found?.[id] && !S.inv[id]) continue;
       out.push({ k: 'item', id, title: it.name, text: `${(it.type || '').toUpperCase()}${it.desc ? '\n\n' + it.desc : ''}${it.value ? '\n\nWORTH ' + it.value + ' GOLD' : ''}` });
     }
@@ -51,7 +51,7 @@ export function loreTab(m) {
   };
   const tally = () => {
     const l = entries();
-    return `BEASTS ${l.filter((e) => e.k === 'beast').length}/${Object.keys(BEASTS).length}  ITEMS ${l.filter((e) => e.k === 'item').length}/${Object.values(ITEMS).filter((i) => !i.hidden).length}`;
+    return `BEASTS ${l.filter((e) => e.k === 'beast').length}/${Object.keys(BEASTS).length}  ITEMS ${l.filter((e) => e.k === 'item').length}/${Object.values(ITEMS).filter((i) => !i.hidden && !i.gen && !i.instOf).length}`;
   };
   // three sub-pages: books and the items you have found, the bestiary, and the Field Guide. Unread entries carry a dot.
   const KINDS = [['book', 'item'], ['beast'], ['guide']];

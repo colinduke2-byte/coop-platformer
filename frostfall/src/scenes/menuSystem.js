@@ -2,7 +2,7 @@ import { C, W, BINDINGS } from '../config.js';
 import { S } from '../systems/state.js';
 import { keys, capture, capturing, setBinding, resetBindings, codeName } from '../systems/keys.js';
 import { fit, setContrast } from '../art/font.js';
-import { saveGame, loadGame, saveInfo, fmtTime, SLOTS, lastSaveTime, storage, tabs } from '../systems/save.js';
+import { homeSlot, saveGame, loadGame, saveInfo, fmtTime, SLOTS, lastSaveTime, storage, tabs } from '../systems/save.js';
 import { openSaveTools } from '../ui/savetools.js';
 import { unlockedCloaks, currentCloak } from '../systems/achievements.js';
 import { runScore } from '../systems/daily.js';
@@ -117,8 +117,10 @@ export function systemTab(m) {
     switch (rows[m.cursor]) {
       case 'RESUME': m.close(); break;
       case 'UNSTUCK': { const moved = unstick(gs, gs.player, 'manual'); if (!moved) bus.emit('toast', 'YOU ARE NOT STUCK', 4); m.close(); break; }
-      case 'SAVE GAME': saveGame(gs); m.dirty = true; break;
-      case 'SAVES & BUG REPORT': openSaveTools(m, { onImported: () => { m.dirty = true; } }); sfx.play('select'); break;
+      case 'SAVE GAME':
+        if (homeSlot() !== settings.slot && saveInfo() && armed !== 'SAVE GAME') { armed = 'SAVE GAME'; bus.emit('toast', 'THAT SLOT HOLDS ANOTHER GAME. AGAIN TO OVERWRITE', 11); sfx.play('alert'); m.dirty = true; break; }
+        armed = null; saveGame(gs); m.dirty = true; break;
+      case 'SAVES & BUG REPORT': openSaveTools(m, { live: true, onImported: () => { m.dirty = true; } }); sfx.play('select'); break;
       case 'LOAD GAME':
         if (!saveInfo()) { bus.emit('toast', 'NO SAVE IN THIS SLOT', 11); sfx.play('nostamina'); break; }
         if (armed !== 'LOAD GAME') { armed = 'LOAD GAME'; sfx.play('alert'); m.dirty = true; break; }

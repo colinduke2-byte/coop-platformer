@@ -167,7 +167,7 @@ export function rehydrateGen() {
 const OLD_HEAVY = { Plate: 0.94, Greathelm: 0.97 };
 function fixOldHeavy(def) {
   const was = OLD_HEAVY[def.baseName];
-  if (!was || def.heavyFixed || def.moveMul == null) return;
+  if (!was || def.heavyFixed || def.moveMul == null || def.moveMul > 1.02) return;      // 1.04 is a new Light piece: it never had the old slow-down
   const m = +(def.moveMul / was).toFixed(2);
   if (Math.abs(m - 1) < 0.005) delete def.moveMul; else def.moveMul = m;
   def.heavyFixed = true;

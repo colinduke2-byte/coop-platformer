@@ -5,7 +5,6 @@ import { S } from '../systems/state.js';
 import { bus } from '../systems/bus.js';
 import { sfx, music } from '../audio/sfx.js';
 import { TUNE } from '../data/tuning.js';
-import { elementMult } from '../systems/damage.js';
 import { dist, norm } from '../util.js';
 import { saveGame } from '../systems/save.js';
 import { dangerMark } from './danger.js';
@@ -161,17 +160,12 @@ export default class Grimfang extends Boss {
 
   // ---- yield at low health
   takeHit(info) {
-    if (this.yieldDone) return super.takeHit(info);
-    const floorHp = Math.ceil(this.maxHp * 0.12);
-    const em = elementMult(this.cfg, info.element) || 1;
-    if (this.hp - Math.round(info.dmg * em) <= floorHp) {
-      const r = super.takeHit({ ...info, dmg: Math.max(0, this.hp - floorHp - 1) / em });
-      this.yieldDone = true;
-      this.beginYield();
-      return r;
-    }
-    return super.takeHit(info);
+    if (this.yieldDone || this.invulnerable || !this.engaged) return super.takeHit(info);
+    const r = super.takeHit(info), floorHp = Math.ceil(this.maxHp * 0.12);
+    if (this.hp <= floorHp) { this.hp = floorHp; this.yieldDone = true; this.beginYield(); }
+    return r;
   }
+  die(info) { if (this.yieldDone) super.die(info); }          // he yields first, however hard the blow
 
   beginYield() {
     this.invulnerable = true;
@@ -185,7 +179,8 @@ export default class Grimfang extends Boss {
 
   async askSpare() {
     const sc = this.scene;
-    if (!sc || !sc.scene.isActive('Game') || this.dead || sc.player?.mode === 'dead' || S.hp <= 0) return;
+    if (!sc || !sc.scene.isActive('Game') || this.dead) return;
+    if (sc.player?.mode === 'dead' || S.hp <= 0) { sc.time.delayedCall(600, () => this.askSpare()); return; }      // a companion may pull you up
     await runScript(async () => {
       await say('', '(The great wolf lowers its head. Its flanks heave. It does not look away.)');
       const c = await choose(['Finish him.', 'Let him go.']);

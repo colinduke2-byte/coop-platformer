@@ -59,7 +59,7 @@ export const killMethods = {
   onNemesisDown(en) {
     const k = S.nemesis?.kills || 1, tier = en.tier || 0;
     delete S.nemesis;
-    if (S.flags.waypoint && S.flags.waypoint.map === 'forest') delete S.flags.waypoint;
+    if (S.flags.waypoint?.nem) delete S.flags.waypoint;
     S.nemesisSlain = (S.nemesisSlain || 0) + 1;
     { const R = TUNE.economy.rewards.nemesis; addGold(R[0] + R[1] * k + R[2] * tier, { quiet: true }); }
     this.pickups.push(new Pickup(this, en.x, en.y - 6, { type: 'item', id: makeGenItem(tier + 1, Math.random, k >= 3 ? 3 : 2) }));

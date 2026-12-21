@@ -167,7 +167,7 @@ export const ITEMS = {
   winters_echo: { name: "Winter's Echo", type: 'misc', icon: ['ore', 6], value: 300, desc: 'A breath of the Long Winter that never melted. Only in New Game+: the Great Anvil tempers past +10 with it.' },
   heart_shard: { name: 'Heart Shard', type: 'misc', icon: ['ore', 15], value: 150, desc: 'A sliver of a fallen guardian\'s heart, still cold. The Great Anvil needs one for each of the last two tempers.' },
   ember_ore: { name: 'Emberheart Ore', type: 'misc', bulk: true, icon: ['ore', 12], value: 80, desc: 'Ore that still holds a little of the first fire. Warm to the touch.' },
-  kragnar_core: { name: "Kragnar's Core", type: 'misc', icon: ['ore', 13], value: 200, desc: 'The heart of the miner-king, still glowing. Master smiths pay dearly for it.' },
+  kragnar_core: { name: "Kragnar's Core", type: 'misc', icon: ['ore', 13], unique: true, value: 200, desc: 'The heart of the miner-king, still glowing. Master smiths pay dearly for it.' },
   cinder_maul: { name: 'Cinderjaw Maul', type: 'weapon', style: 'mace', icon: ['mace_cinder', 12], dmg: 38, costMul: 1.35, elem: { type: 'fire', power: 7 }, sockets: 2, value: 650, desc: 'Torn from the Magma Golem. Heavy, hot, and it breaks guards.' },
   harpoon: { name: 'Floe Harpoon', type: 'weapon', style: 'spear', icon: ['spear_harpoon', 15], dmg: 26, crit: 0.06, elem: { type: 'frost', power: 4 }, sockets: 2, value: 420, desc: 'A whaler\'s harpoon from the Floe Troll\'s hide. Long reach, cold bite.' },
   sealskin_mail: { name: 'Sealskin Mail', type: 'armor', weight: 'medium', icon: ['armor_sealskin', 15], armor: 0.3, moveMul: 1.05, maxSp: 20, sockets: 2, value: 520, desc: 'Coast-made. Absorbs 30%, +5% speed, +20 stamina.' },

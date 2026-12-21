@@ -26,6 +26,13 @@ export function removeGem(itemId, idx) {
   a[idx] = null; S.sockets[itemId] = a;
   return true;
 }
+// Fewer sockets after a reforge or an ascend: the gems that no longer fit go back to the pack.
+export function trimSockets(itemId) {
+  const a = S.sockets?.[itemId], n = socketCount(itemId);
+  if (!a || a.length <= n) return;
+  for (const g of a.slice(n)) if (g) addItem(g, 1, true);
+  S.sockets[itemId] = a.slice(0, n);
+}
 // Sum of one bonus (dmg, armor, maxHp, crit, ...) over the gems in the equipped items of `slots` (default: all of them),
 // plus the runes (which sit only in the weapon and the armour). Damage and crit gems count only where they are (PR-05):
 // see stats.weaponDmg / bowDmg / meleeCrit / bowCrit.

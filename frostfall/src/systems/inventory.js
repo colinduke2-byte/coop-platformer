@@ -60,6 +60,7 @@ export function equip(id, forceSlot = null) {
   let slot = SLOT_OF[it?.type];
   if (!slot || !count(id)) return false;
   if (forceSlot === 'offhand' && it.type === 'weapon') slot = 'offhand';
+  if (slot === 'offhand' && S.equip.weapon === id && count(id) < 2) { bus.emit('toast', 'YOU ONLY HAVE ONE OF THOSE', 11); sfx.play('nostamina'); return false; }
   const main = ITEMS[S.equip.weapon];
   if (slot === 'offhand' && main?.type === 'weapon2h') { bus.emit('toast', 'TWO-HANDED WEAPON EQUIPPED', 11); sfx.play('nostamina'); return false; }
   if (it.type === 'weapon2h') S.equip.offhand = null;       // greatswords need both hands

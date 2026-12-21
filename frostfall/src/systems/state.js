@@ -91,7 +91,7 @@ export const OPTIONAL_KINDS = {
 // New Game+ keeps these top-level fields (everything else starts fresh); flags keep only NG_KEEP_FLAGS. ngPlus counts up.
 // Fields not listed (arena records, fishing records, durability, shout, ammo, companion...) start over: that was the
 // behaviour before CH5 too; changing it is a design call.
-export const NG_KEEP = ['skills', 'perks', 'perkPoints', 'charLevel', 'skillUps', 'bonusHp', 'bonusMp', 'bonusSp', 'inv', 'equip', 'upgrades', 'enchants',
+export const NG_KEEP = ['skills', 'perks', 'perkPoints', 'charLevel', 'pendingStat', 'skillUps', 'bonusHp', 'bonusMp', 'bonusSp', 'inv', 'equip', 'upgrades', 'enchants',
   'gold', 'arrows', 'gen', 'hearts', 'lore', 'tips', 'kills', 'seen', 'spell',
   // what you own carries over too: the stash, gems and runes in your gear, learned tomes, trophies, cloak and pet
   'stash', 'sockets', 'runes', 'tomes', 'trophies', 'cloak', 'pet',
@@ -149,7 +149,7 @@ export function startNgPlus() {
   for (const k of Object.keys(S)) delete S[k];
   for (const k of Object.keys(keep)) if (keep[k] === undefined || keep[k] === null) delete keep[k];
   Object.assign(S, fresh, JSON.parse(JSON.stringify(keep)));
-  S.inv.frostheart = 0; delete S.inv.frostheart; delete S.inv.pale_pelt; delete S.inv.blight_heart;
+  S.inv.frostheart = 0; delete S.inv.frostheart; delete S.inv.pale_pelt; delete S.inv.blight_heart; delete S.inv.kragnar_core; delete S.inv.delve_key;
   S.hp = 1e9; S.mp = 1e9; S.sp = 1e9;
   afterReset();
 }

@@ -21,7 +21,7 @@ const r = await G(async () => {
   S.bossState = null;                                                        // saveGame(no scene) clears it
   const before = JSON.parse(JSON.stringify(S));
   settings.slot = 3;
-  const saved = sv.saveGame(null, { quiet: true });
+  const saved = sv.saveGame(null, { quiet: true, slot: 3 });
   st.resetState();
   const loaded = sv.loadGame(3);
   const after = JSON.parse(JSON.stringify(S));

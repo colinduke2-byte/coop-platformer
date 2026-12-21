@@ -212,7 +212,7 @@ export default class Boss extends Enemy {
       const p = this.scene.player.body.center;
       const n = norm(p.x - this.cx, p.y - this.cy);
       this.dir = n; this.face = dir8(n.x, n.y);
-      if (this.atk === 'charge' && this.tele[0]) this.tele[0].setRotation(Math.atan2(n.y, n.x)).setPosition(this.cx + n.x * 57, this.cy + n.y * 57);
+      if (this.atk === 'charge' && this.tele[0]) { const half = this.B.charge.speed * this.B.charge.time / 2; this.tele[0].setRotation(Math.atan2(n.y, n.x)).setPosition(this.cx + n.x * half, this.cy + n.y * half); }
     }
   }
 

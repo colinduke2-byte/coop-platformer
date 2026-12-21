@@ -1,6 +1,6 @@
 // Save / load via localStorage: 3 slots, a backup and a once-per-session snapshot of each, corruption recovery,
 // a version check, export / import as text, and honest messages when the browser blocks or fills storage.
-import { S, loadInto } from './state.js';
+import { S, loadInto, onStateReset } from './state.js';
 import { recalc } from './stats.js';
 import { bus } from './bus.js';
 import { sfx } from '../audio/sfx.js';
@@ -53,6 +53,8 @@ export function decodeFog(enc) {
 // What actually gets written: fog compressed, and only the generated items something still refers to.
 function serialise() {
   const { gen, fog, ...rest } = S;
+  // one-off gear is not a codex entry: listing it in S.found kept every random item ever picked up in the save for good
+  rest.found = Object.fromEntries(Object.entries(rest.found || {}).filter(([id]) => !/^[gi]_/.test(id)));
   const body = JSON.stringify(rest);
   const used = new Set(body.match(/g_[a-z0-9]+/g) || []);
   const keepGen = {}; for (const id of Object.keys(gen || {})) if (used.has(id)) keepGen[id] = gen[id];
@@ -117,10 +119,15 @@ let sessionSnapped = new Set();             // slots that already have this sess
 let persistAsked = false;
 const lastSave = { at: 0 };
 export const lastSaveTime = () => lastSave.at;
+// The slot the running game belongs to. Silent saves go here, not to settings.slot: moving the SLOT row in the pause menu used to
+// make the next autosave write this game over another character. SAVE GAME by hand still writes the slot the menu shows.
+let home = null;
+export const homeSlot = () => home ?? settings.slot;
+onStateReset(() => { home = settings.slot; });
 
 // auto: silent save to the current slot that keeps no position (used when changing maps).
 // quiet: silent save that keeps the position (timed autosave, tab hidden or closed).
-export function saveGame(scene, { auto = false, quiet = false, slot = settings.slot } = {}) {
+export function saveGame(scene, { auto = false, quiet = false, slot = auto || quiet ? homeSlot() : settings.slot } = {}) {
   if (S.quick || S.daily) return false;     // Arena Mode and the Daily Challenge never write the campaign save
   if (tabs.other) { if (!auto && !quiet) bus.emit('toast', 'NOT SAVED: FROSTFALL IS OPEN IN ANOTHER TAB', 11); return false; }
   try {
@@ -146,7 +153,7 @@ export function saveGame(scene, { auto = false, quiet = false, slot = settings.s
     localStorage.setItem(keyFor(slot), out);
     if (get(keyFor(slot))?.length !== out.length) throw new Error('verify');
     infoCache.delete(slot);
-    lastSave.at = Date.now();
+    lastSave.at = Date.now(); home = slot;
     bus.emit('saved', { quiet: auto || quiet });
     if (!persistAsked) { persistAsked = true; try { navigator.storage?.persist?.(); } catch { /* optional */ } }
     if (!auto && !quiet) { bus.emit('toast', slot > 1 || settings.slot > 1 ? `GAME SAVED (SLOT ${slot})` : 'GAME SAVED', 15); sfx.play('save'); }
@@ -178,7 +185,7 @@ export function loadGame(slot = settings.slot) {
     if ((d.v || 2) > SAVE_VERSION) { bus.emit('toast', 'THIS SAVE IS FROM A NEWER VERSION. RELOAD THE PAGE', 11); return false; }
     try {
       loadData(d);
-      settings.slot = slot; saveSettings();
+      settings.slot = slot; saveSettings(); home = slot;
       if (recovered) bus.emit('toast', 'SAVE RECOVERED FROM BACKUP', 13);
       return true;
     } catch (e) {
@@ -198,7 +205,7 @@ export function deleteSave(slot = settings.slot) {
 // ---- crash rescue: the game state at the moment something broke, kept apart from the slots
 export function writeRescue() {
   if (S.quick || S.daily) return false;
-  try { localStorage.setItem(RESCUE_KEY, serialise()); return true; } catch { return false; }
+  try { localStorage.setItem(RESCUE_KEY, JSON.stringify({ ...JSON.parse(serialise()), slot: homeSlot() })); return true; } catch { return false; }
 }
 export function rescueInfo() {
   const raw = get(RESCUE_KEY); if (!raw) return null;
@@ -206,7 +213,7 @@ export function rescueInfo() {
 }
 export function loadRescue() {
   const raw = get(RESCUE_KEY); if (!raw) return false;
-  try { const d = JSON.parse(raw); if (!validate(d)) return false; loadData(d); localStorage.removeItem(RESCUE_KEY); return true; } catch { return false; }
+  try { const d = JSON.parse(raw); if (!validate(d)) return false; loadData(d); if (d.slot >= 1 && d.slot <= SLOTS) { settings.slot = d.slot; saveSettings(); home = d.slot; } localStorage.removeItem(RESCUE_KEY); return true; } catch { return false; }
 }
 export function dropRescue() { try { localStorage.removeItem(RESCUE_KEY); } catch { /* ignore */ } }
 

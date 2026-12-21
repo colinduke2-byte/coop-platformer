@@ -9,7 +9,7 @@ import { bus } from '../systems/bus.js';
 import { bonus } from '../systems/skills.js';
 import { foodVal } from '../systems/food.js';
 import { elixirVal } from '../systems/elixir.js';
-import { modMul, modSum } from '../data/mods.js';
+import { modMul } from '../data/mods.js';
 import { wear } from '../systems/durability.js';
 import { statusMods, inflictOn, applyStatus } from '../systems/status.js';
 import { stats } from '../systems/stats.js';
@@ -47,7 +47,7 @@ export const combatMethods = {
     this.gainXp('sneak', 3);
     if (S.hearts?.rime) {                                          // the Rime Heart: a burst of cold on every perfect dodge
       sc.fx.ring(this.x, this.y + 4, 2, 0.6, 'ring', 0x9fe8ff);
-      for (const e of sc.enemies.getChildren()) {
+      for (const e of sc.enemies.getChildren().slice()) {
         if (e.dead || Math.hypot(e.x - this.x, e.y - this.y) > 70) continue;
         e.slowT = Math.max(e.slowT || 0, 3.5);
         if (!e.isBoss) e.stun = Math.max(e.stun || 0, 0.9);
@@ -56,7 +56,7 @@ export const combatMethods = {
   },
   // Gear / blessing lifesteal.
   leechHeal(dealt) {
-    const ls = stats.sum('lifesteal') + modSum('lifesteal');
+    const ls = stats.sum('lifesteal');
     if (ls > 0 && dealt > 0) S.hp = Math.min(S.maxHp, S.hp + Math.max(0.5, dealt * ls));
   },
   // ---------------------------------------------------------------- sword
@@ -119,7 +119,7 @@ export const combatMethods = {
     let e = this.target && !this.target.dead ? this.target : null;
     if (!e) {
       let bd = H.range;
-      for (const o of sc.enemies.getChildren()) {
+      for (const o of sc.enemies.getChildren().slice()) {
         if (o.dead || o.hidden || o.cfg?.passive) continue;
         const d = Math.hypot(o.x - this.x, o.y - this.y);
         if (d < bd && ((o.x - this.x) * this.face.x + (o.y - this.y) * this.face.y) / (d || 1) > 0.2) { bd = d; e = o; }
@@ -220,7 +220,7 @@ export const combatMethods = {
     const off = stats.offhandDmg();
     const heavy = !!(s.c.fin || s.c.heavyAtk);           // CB4: only combo finishers and heavy attacks
     const wp = stats.weapon() || {}, isDagger = wp.style === 'dagger', DG = TUNE.player.dagger;
-    for (const e of this.scene.enemies.getChildren()) {
+    for (const e of this.scene.enemies.getChildren().slice()) {
       if (e.dead || s.hit.has(e)) continue;
       if (!(s.c.arc || s.c.shock ? this.inArea(s.c, e) : Phaser.Geom.Intersects.RectangleToRectangle(r, e.rect))) continue;
       s.hit.add(e);
@@ -256,7 +256,7 @@ export const combatMethods = {
       wear(S.equip.weapon, wp.wearMul || 1);
       this.styleOnHit(s.c, e, wp);
       if (wp.pull && !e.isBoss && !e.dead) { const px = this.x - e.x, py = this.y - e.y, pd = Math.hypot(px, py) || 1; e.body.velocity.x += (px / pd) * wp.pull * 9; e.body.velocity.y += (py / pd) * wp.pull * 9; }
-      if (e.dead && wp.killFreeze) for (const o of this.scene.enemies.getChildren()) if (o !== e && !o.dead && Math.hypot(o.x - e.x, o.y - e.y) < wp.killFreeze) applyStatus(o, 'freeze', {});
+      if (e.dead && wp.killFreeze) for (const o of this.scene.enemies.getChildren().slice()) if (o !== e && !o.dead && Math.hypot(o.x - e.x, o.y - e.y) < wp.killFreeze) applyStatus(o, 'freeze', {});
       if (wp.inflict) inflictOn(e, wp.inflict.filter((f) => !f.sneakOnly || sneak));
       if (backstab) this.scene.fx.text(e.x, e.y - 32, 'BACKSTAB', 12, 0.8);
       if (assassinate) this.scene.fx.text(e.x, e.y - 32, 'ASSASSINATED', 13, 1);
@@ -300,7 +300,7 @@ export const combatMethods = {
 
     // ---- shield block / parry
     const sh = this.blocking ? stats.shield() : null;
-    if (sh && crush && !(this.blockT <= P.block.parry)) {            // a crushing blow smashes through the guard (only a parry beats it)
+    if (sh && crush && !(this.blockT <= P.block.parry + (S.perks.duelist ? 0.1 : 0))) {            // a crushing blow smashes through the guard (only a parry beats it)
       this.blocking = false; this.stunT = Math.max(this.stunT, 0.55); S.sp = Math.max(0, S.sp - 22); this.spDelay = P.regenDelay + 0.5;
       sfx.play('guardbreak'); sc.fx.text(this.x, this.y - 14, 'GUARD CRUSHED', 11, 0.9); incoming *= 0.8;
     } else if (sh) {
@@ -381,8 +381,8 @@ export const combatMethods = {
     this.nemesisDeath = null;
     if (!a || a.isBoss || !a.kind || !sc.def.stream) return;
     if ((S.charLevel || 1) < TUNE.hud.nemesisLevel && !S.nemesis) return;     // NP10: no nemesis from a newcomer's first deaths
-    if (a.nemesis && S.nemesis) { S.nemesis.kills++; S.nemesis.x = Math.round(a.x); S.nemesis.y = Math.round(a.y); this.nemesisDeath = (S.nemesis.id ||= nemesisId()); return; }
-    if (!S.nemesis) { S.nemesis = { kind: a.kind, tier: a.tier || 0, x: Math.round(a.x), y: Math.round(a.y), kills: 1, name: a.cfg.name, id: nemesisId() }; this.nemesisDeath = S.nemesis.id; }
+    if (a.nemesis && S.nemesis) { S.nemesis.kills++; S.nemesis.x = Math.round(a.x); S.nemesis.y = Math.round(a.y); S.nemesis.map = sc.mapId; this.nemesisDeath = (S.nemesis.id ||= nemesisId()); return; }
+    if (!S.nemesis) { S.nemesis = { map: sc.mapId, kind: a.kind, tier: a.tier || 0, x: Math.round(a.x), y: Math.round(a.y), kills: 1, name: a.cfg.name, id: nemesisId() }; this.nemesisDeath = S.nemesis.id; }
   },
   // Damage-over-time from statuses (burn, bleed, poison).
   statusHit(n, col) {

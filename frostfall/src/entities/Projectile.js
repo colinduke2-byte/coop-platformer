@@ -132,7 +132,7 @@ export default class Projectile extends Phaser.Physics.Arcade.Sprite {
     sc.shake(110, 0.005);
     sc.breakAt(this.x, this.y, R + 4);
     sc.noise(this.x, this.y, 80);
-    for (const e of sc.enemies.getChildren()) {
+    for (const e of sc.enemies.getChildren().slice()) {
       if (e.dead || dist(e.x, e.y, this.x, this.y) > R) continue;
       const dealt = e.takeHit({ dmg: this.dmg, kx: e.x - this.x, ky: e.y - this.y, kb: 95, src: 'fire', element: 'fire', stun: 0.28 });
       sc.fx.text(e.x, e.y - 10, String(dealt), 12);

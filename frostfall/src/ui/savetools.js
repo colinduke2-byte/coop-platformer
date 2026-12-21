@@ -5,7 +5,7 @@ import { exportSave, importSave, toCode, SLOTS, storage, slotState } from '../sy
 import { settings } from '../systems/settings.js';
 import { debugInfo } from '../systems/debug.js';
 
-export function openSaveTools(scene, { onImported } = {}) {
+export function openSaveTools(scene, { onImported, live = false } = {}) {
   const slot = settings.slot;
   const stamp = new Date().toISOString().slice(0, 10);
   const note = storage.ok ? '' : '\nThis browser is blocking saved data, so export is the only way to keep your progress.';
@@ -19,7 +19,7 @@ export function openSaveTools(scene, { onImported } = {}) {
     buttons: [
       !framed && { label: 'Export file', run: (api) => { const t = exportSave(slot); if (!t) { api.say('Nothing to export in this slot yet.', true); return true; } api.say(downloadText(`frostfall-slot${slot}-${stamp}.json`, t) ? 'Downloaded (if your browser allows downloads here). The code below works too.' : 'Downloads are blocked here: copy the code below.'); api.setValue(toCode(t)); return true; } },
       { label: 'Copy save code', run: async (api) => { const t = exportSave(slot); if (!t) { api.say('Nothing to export in this slot yet.', true); return true; } const code = toCode(t); api.setValue(code); try { await navigator.clipboard.writeText(code); api.say('Save code copied.'); } catch { api.say('Select the code in the box and copy it.', true); } return true; } },
-      { label: `Import into slot ${slot}`, main: true, run: (api) => { const err = importSave(api.value(), slot); if (err) { api.say(err, true); return true; } api.say(`Imported into slot ${slot}.`); onImported?.(slot); return true; } },
+      { label: `Import into slot ${slot}`, main: true, run: (api) => { const err = importSave(api.value(), slot); if (err) { api.say(err, true); return true; } api.say(`Imported into slot ${slot}.${live ? ' Choose LOAD GAME now: playing on or quitting saves over it.' : ''}`); onImported?.(slot); return true; } },
       { label: 'Copy bug report', run: async () => { await copyText(debugInfo(scene), 'Bug report'); return true; } },
       { label: 'Close' },
     ].filter(Boolean),

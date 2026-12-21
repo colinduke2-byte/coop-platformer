@@ -255,7 +255,7 @@ export class HartKing extends PatternBoss {
   special(dt) {
     this.glassT = (this.glassT ?? 8) - dt;
     if (!this.glass && this.glassT <= 0 && !this.invulnerable) {
-      this.glass = true; this.takenMul = 0.25; this.setTint(0xbff4ff);
+      this.glass = true; this.takenMul = 0.25; this.stateTint = 0xbff4ff;
       this.prisms = [];
       for (let i = 0; i < 3; i++) {
         const a = (i / 3) * Math.PI * 2 + Math.random(), x = this.x + Math.cos(a) * 62, y = this.y + Math.sin(a) * 50;
@@ -270,15 +270,16 @@ export class HartKing extends PatternBoss {
     }
   }
   endGlass(shattered) {
-    this.glass = false; this.takenMul = shattered ? 1.4 : 1; this.clearTint();
+    this.glass = false; this.takenMul = shattered ? 1.4 : 1; this.stateTint = 0;
     this.glassT = this.bphase >= 3 ? 9 : 13;
     if (shattered) {
+      this.clearTele(); this.marker?.destroy(); this.marker = null;      // the blow he was winding up is off
       this.scene.fx.ring(this.x, this.y, 2, 0.5, 'ring', 0xbff4ff); this.scene.fx.text(this.x, this.y - 30, 'SHATTERED', 15, 1.0); sfx.play('guardbreak');
       this.setState('roar', 1.8); this.body.setVelocity(0, 0);
       this.scene.time.delayedCall(2500, () => { if (!this.dead) this.takenMul = 1; });
     }
   }
-  die(info) { for (const p of this.prisms || []) if (p.active && !p.dead) p.destroy(); return super.die(info); }
+  die(info) { for (const p of this.prisms || []) if (p.active && !p.dead) p.despawn(); return super.die(info); }
 }
 
 // The Underdeep: the Lode Colossus, a thing of living ore. Slow and enormous; every blow is a landslide.

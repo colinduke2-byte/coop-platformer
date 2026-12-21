@@ -91,14 +91,14 @@ export const bowMethods = {
     sc.shake(320, 0.014);
     sc.flashScreen(90);
     sc.noise(this.x, this.y, 150);
-    for (const e of sc.enemies.getChildren()) {
+    for (const e of sc.enemies.getChildren().slice()) {
       const d = Math.hypot(e.x - this.x, e.y - this.y);
       if (e.dead || d > P.shout.radius) continue;
       const push = P.shout.push * (1 - 0.35 * (d / P.shout.radius));
       e.takeHit({ dmg: P.shout.dmg, kx: e.x - this.x, ky: e.y - this.y, kb: push, stun: P.shout.stun, src: 'shout', forceStun: !e.isBoss });
       sc.fx.puff(e.x, e.y, 5, 5, 50, 0.4);
     }
-    for (const sh of sc.eshots.getChildren()) if (Math.hypot(sh.x - this.x, sh.y - this.y) < P.shout.radius) sh.finish();
+    for (const sh of sc.eshots.getChildren().slice()) if (Math.hypot(sh.x - this.x, sh.y - this.y) < P.shout.radius) sh.finish();
   },
   // --------------------------------------------------------------- potions
   usePotion(id) {

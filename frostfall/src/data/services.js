@@ -20,6 +20,7 @@ import { own } from '../systems/instances.js';
 import { COOKABLE, cook } from '../systems/food.js';
 import { listScreen, TABS } from '../scenes/ShopScene.js';
 import { maxLevel, UPGRADE_COST, UPGRADE_SLOTS, kindOf, upgraded, gainText, gainBeforeAfter } from '../systems/upgrades.js';
+import { trimSockets } from '../systems/sockets.js';
 
 // Pick one entry from a long list, four at a time. Returns the index or -1 (back).
 export async function pick(options, back = 'Back') {
@@ -130,23 +131,22 @@ export async function buyMenu(who, wares) {
 }
 
 // --------------------------------------------------------------------- sell
-// Selling the last of one of these asks first (PR-07): Rare or Legendary, a set piece, a unique, or anything upgraded.
-export const isPrecious = (id) => rarityIndex(ITEMS[id] || {}) >= 2 || !!setOf(id) || !!ITEMS[id]?.unique || (S.upgrades?.[id] || 0) > 0;
-const equippedIds = () => new Set(Object.values(S.equip).filter(Boolean));
+// Selling the last of one of these asks first (PR-07): Rare or Legendary, a set piece, a unique, or anything upgraded, enchanted or socketed.
+export const isPrecious = (id) => rarityIndex(ITEMS[id] || {}) >= 2 || !!setOf(id) || !!ITEMS[id]?.unique || (S.upgrades?.[id] || 0) > 0 || !!S.enchants?.[id] || !!S.runes?.[id] || !!S.sockets?.[id]?.some(Boolean);
+const wornN = (id) => Object.values(S.equip).filter((e) => e === id).length;       // 2 when a pair is held, one in each hand
 export function sellable() {
-  const eq = equippedIds();
-  return Object.keys(S.inv).filter((id) => ITEMS[id] && ITEMS[id].type !== 'quest' && (S.inv[id] > (eq.has(id) ? 1 : 0)));
+  return Object.keys(S.inv).filter((id) => ITEMS[id] && ITEMS[id].type !== 'quest' && (S.inv[id] > wornN(id)));
 }
 // Junk: trade goods with no use (hides, tusks, oil...). One row at the top of the sell list sells all of it.
 export const junkItems = () => sellable().filter((id) => ITEMS[id].type === 'junk' || ITEMS[id].junk);
 export function sellJunk() {
   let n = 0, gold = 0;
-  for (const id of junkItems()) { const k = S.inv[id] - (equippedIds().has(id) ? 1 : 0); S.inv[id] -= k; if (S.inv[id] <= 0) delete S.inv[id]; const g = sellPrice(id) * k; S.gold += g; noteSold(id, k, g); n += k; gold += g; }
+  for (const id of junkItems()) { const k = S.inv[id] - wornN(id); S.inv[id] -= k; if (S.inv[id] <= 0) delete S.inv[id]; const g = sellPrice(id) * k; S.gold += g; noteSold(id, k, g); n += k; gold += g; }
   return { n, gold };
 }
 export async function sellMenu(who) {
   if (!sellable().length) { await say(who, 'You have nothing I would buy.'); return; }
-  const avail = (id) => S.inv[id] - (equippedIds().has(id) ? 1 : 0);
+  const avail = (id) => S.inv[id] - wornN(id);
   // value / name / type order (G); and "precious": selling the last of something rare, unique or named asks first
   const sorted = (ui) => { const l = sellable(), k = ui?.sort || 0; return l.sort(k === 0 ? (a, b) => sellPrice(b) - sellPrice(a) : k === 1 ? (a, b) => ITEMS[a].name.localeCompare(ITEMS[b].name) : (a, b) => String(ITEMS[a].type).localeCompare(String(ITEMS[b].type)) || ITEMS[a].name.localeCompare(ITEMS[b].name)); };
   const precious = (id, n) => n >= avail(id) && isPrecious(id);
@@ -263,7 +263,7 @@ async function transferMenu(who, cap) {
   if (!slots.length) { await say(who, 'Wear the piece you want tempered, and carry the old one I tempered before. Same kind of thing, mind.'); return; }
   const c = await choose([...slots.map(([slot, name]) => `${name}: ${ITEMS[S.equip[slot]].name}`), 'Back']);
   if (c >= slots.length) return;
-  const slot = slots[c][0], to = S.equip[slot];
+  const slot = slots[c][0]; let to = S.equip[slot];
   await listScreen({
     title: 'TRANSFER TO ' + ITEMS[to].name.toUpperCase(), hint: 'E TRANSFER   ESC DONE', empty: 'NOTHING TO TRANSFER',
     rows: () => transferSources(slot).map((id) => {
@@ -274,6 +274,7 @@ async function transferMenu(who, cap) {
       const id = transferSources(slot)[i]; if (!id) return;
       const r = transferTemper(id, slot, cap);
       if (r !== 'ok') { sfx.play('deny'); ui.say(r === 'cap' ? 'BEYOND THIS FORGE' : 'NOT ENOUGH GOLD', 11); return; }
+      to = S.equip[slot];                    // a handcrafted piece became its own copy, with a new id
       sfx.play('forge'); ui.say(`${ITEMS[to].name.toUpperCase()} IS NOW +${S.upgrades[to]}`, 8);
     },
   });
@@ -465,7 +466,7 @@ export async function reforgeMenu(who) {
       const c = reforgeCost(id);
       if (S.gold < c.gold || count('iron_ingot') < c.ingots) { sfx.play('deny'); ui.say(`NEED ${c.gold} GOLD AND ${c.ingots} INGOT${c.ingots > 1 ? 'S' : ''}`, 11); return; }
       S.gold -= c.gold; removeItem('iron_ingot', c.ingots);
-      reforgeGen(id); recalc(); sfx.play('upgrade'); ui.say('REFORGED: ' + ITEMS[id].name.toUpperCase(), 8);
+      reforgeGen(id); trimSockets(id); recalc(); sfx.play('upgrade'); ui.say('REFORGED: ' + ITEMS[id].name.toUpperCase(), 8);
     },
   });
 }
@@ -479,7 +480,7 @@ export function ascendItem(id) {
   if (!c || !ascendable().includes(id)) return 'no';
   if (!costOk(c)) return 'short';
   for (const [k, n] of Object.entries(c)) if (k === 'gold') S.gold -= n; else removeItem(k, n);
-  ascendGen(id); recalc();
+  ascendGen(id); trimSockets(id); recalc();
   return 'ok';
 }
 export async function ascendMenu(who) {
@@ -517,15 +518,15 @@ export async function buybackMenu(who) {
 // ----------------------------------------------------------------- home stash
 export async function stashMenu() {
   S.stash = S.stash || {};
-  const carried = () => Object.keys(S.inv).filter((id) => ITEMS[id] && S.inv[id] > (equippedIds().has(id) ? 1 : 0) && ITEMS[id].type !== 'quest');
+  const carried = () => Object.keys(S.inv).filter((id) => ITEMS[id] && S.inv[id] > wornN(id) && ITEMS[id].type !== 'quest');
   const stored = () => Object.keys(S.stash).filter((id) => S.stash[id] > 0 && ITEMS[id]);
   for (;;) {
     const c = await choose(['Put things in the stash', 'Take things out', 'Close']);
     if (c === 0) {
       await listScreen({ title: 'STASH: DEPOSIT', hint: 'E PUT  Q PUT ALL  ESC DONE', empty: 'NOTHING TO STORE', qty: true,
-        rows: () => carried().map((id) => ({ id, name: ITEMS[id].name, tag: 'x' + (S.inv[id] - (equippedIds().has(id) ? 1 : 0)), ok: true, sub: 'IN YOUR PACK', lines: statLines(id) })),
-        onSelect: (i, ui) => { const id = carried()[i]; if (!id) return; const n = Math.min(ui.qty ?? 1, S.inv[id] - (equippedIds().has(id) ? 1 : 0)); S.inv[id] -= n; if (S.inv[id] <= 0) delete S.inv[id]; S.stash[id] = (S.stash[id] || 0) + n; sfx.play('select'); ui.say(`STORED ${n > 1 ? n + ' X ' : ''}${ITEMS[id].name.toUpperCase()}`, 8); },
-        onAlt: (i, ui) => { const id = carried()[i]; if (!id) return; const n = S.inv[id] - (equippedIds().has(id) ? 1 : 0); S.inv[id] -= n; if (S.inv[id] <= 0) delete S.inv[id]; S.stash[id] = (S.stash[id] || 0) + n; sfx.play('select'); ui.say(`STORED ${n}`, 8); } });
+        rows: () => carried().map((id) => ({ id, name: ITEMS[id].name, tag: 'x' + (S.inv[id] - wornN(id)), ok: true, sub: 'IN YOUR PACK', lines: statLines(id) })),
+        onSelect: (i, ui) => { const id = carried()[i]; if (!id) return; const n = Math.min(ui.qty ?? 1, S.inv[id] - wornN(id)); S.inv[id] -= n; if (S.inv[id] <= 0) delete S.inv[id]; S.stash[id] = (S.stash[id] || 0) + n; sfx.play('select'); ui.say(`STORED ${n > 1 ? n + ' X ' : ''}${ITEMS[id].name.toUpperCase()}`, 8); },
+        onAlt: (i, ui) => { const id = carried()[i]; if (!id) return; const n = S.inv[id] - wornN(id); S.inv[id] -= n; if (S.inv[id] <= 0) delete S.inv[id]; S.stash[id] = (S.stash[id] || 0) + n; sfx.play('select'); ui.say(`STORED ${n}`, 8); } });
     } else if (c === 1) {
       await listScreen({ title: 'STASH: TAKE', hint: 'E TAKE  Q TAKE ALL  ESC DONE', empty: 'THE STASH IS EMPTY', qty: true,
         rows: () => stored().map((id) => ({ id, name: ITEMS[id].name, tag: 'x' + S.stash[id], ok: true, sub: 'IN THE STASH', lines: statLines(id) })),

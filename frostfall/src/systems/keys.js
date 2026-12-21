@@ -144,8 +144,9 @@ export const padMap = () => {
   mapSrc = settings.padMap; mapLay = settings.padLayout; mapCache = m; return m;
 };
 export function setPadBinding(code, inputId) {
-  const map = { ...padBase(), ...(settings.padMap || {}) };
-  for (const k of Object.keys(map)) if (map[k] === code && !/^h[udlr]$/.test(k)) map[k] = null;      // null = explicitly unbound
+  // only the changes are stored, so PAD LAYOUT still switches everything you did not rebind
+  const all = { ...padBase(), ...(settings.padMap || {}) }, map = { ...(settings.padMap || {}) };
+  for (const k of Object.keys(all)) if (all[k] === code && !/^h[udlr]$/.test(k)) map[k] = null;      // null = explicitly unbound
   map[inputId] = code;
   settings.padMap = map; saveSettings();
 }

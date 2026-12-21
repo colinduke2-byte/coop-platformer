@@ -632,6 +632,7 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
 
   // Called after AI: sprite frame, depth, shadow, tint, marker.
   finish(dt, slow) {
+    if (this.dead) return;                            // died inside its own update (thorns, a bursting imp): keep the death frame
     const b = this.body;
     const sp = Math.hypot(b.velocity.x, b.velocity.y);
     if (sp > 6) this.phase += sp * dt * (this.hasPoses ? 0.24 : 0.16);
@@ -756,7 +757,8 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
     const resist = this.cfg.kbResist ?? 0;
     if (info.kb && !this.noKnock) {
       const n = norm(info.kx, info.ky);
-      this.body.setVelocity(n.x * info.kb * (1 - resist), n.y * info.kb * (1 - resist));
+      const wk = this._wk || 1;                      // slowed by a perfect dodge: velocity is held scaled (bulletTime.js)
+      this.body.setVelocity(n.x * info.kb * (1 - resist) * wk, n.y * info.kb * (1 - resist) * wk);
     }
     const held = this.windupArmor > 0 && this.state === 'windup' && !info.heavy && !info.forceStun && dmg * (info.poise || 1) < this.maxHp * this.windupArmor;
     if (held) sc.fx.text(this.x, this.y - 22, 'UNFLINCHING', 4, 0.5);            // CB1: the swing still comes

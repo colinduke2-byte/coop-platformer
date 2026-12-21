@@ -127,12 +127,12 @@ export const magicMethods = {
         const R = 58;
         sfx.play('nova_ice'); sc.shake(180, 0.007);
         sc.fx.ring(this.x, this.y + 4, R / 32, 0.5, 'ring', 0x5cc8d8); sc.fx.ring(this.x, this.y + 4, R / 46, 0.35, 'ring', 0xeaf2f8);
-        for (const e of sc.enemies.getChildren()) {
+        for (const e of sc.enemies.getChildren().slice()) {
           if (e.dead || Math.hypot(e.x - this.x, e.y - this.y) > R) continue;
           const dealt = e.takeHit({ dmg: spellDamage({ base: sp.dmg, skill: this.spellPow(), perk: spellPerk('nova') }), kx: e.x - this.x, ky: e.y - this.y, kb: 130, src: 'frost', element: 'frost', slow: 4 + (S.perks.frostbite ? 2 : 0), stun: 0.6 });
           sc.fx.text(e.x, e.y - 10, String(dealt), 15); sc.fx.puff(e.x, e.y, 15, 6, 40, 0.3);
         }
-        for (const sh of sc.eshots.getChildren()) if (Math.hypot(sh.x - this.x, sh.y - this.y) < R) sh.finish();
+        for (const sh of sc.eshots.getChildren().slice()) if (Math.hypot(sh.x - this.x, sh.y - this.y) < R) sh.finish();
         this.combatXp('destruction', 6);
         break;
       }
@@ -140,12 +140,12 @@ export const magicMethods = {
         const R = 64;
         sfx.play('ember_nova'); sc.shake(200, 0.008);
         sc.fx.ring(this.x, this.y + 4, R / 32, 0.5, 'ring', 0xf08a30); sc.fx.ring(this.x, this.y + 4, R / 46, 0.35, 'ring', 0xf4d460);
-        for (const e of sc.enemies.getChildren()) {
+        for (const e of sc.enemies.getChildren().slice()) {
           if (e.dead || Math.hypot(e.x - this.x, e.y - this.y) > R) continue;
           const dealt = e.takeHit({ dmg: spellDamage({ base: sp.dmg, skill: this.spellPow(), perk: spellPerk(S.spell) }), kx: e.x - this.x, ky: e.y - this.y, kb: 110, src: 'fire', element: 'fire', stun: 0.4, status: { type: 'burn', t: 4, dps: 5 } });
           sc.fx.text(e.x, e.y - 10, String(dealt), 12); sc.fx.puff(e.x, e.y, 12, 6, 40, 0.3);
         }
-        for (const sh of sc.eshots.getChildren()) if (Math.hypot(sh.x - this.x, sh.y - this.y) < R) sh.finish();
+        for (const sh of sc.eshots.getChildren().slice()) if (Math.hypot(sh.x - this.x, sh.y - this.y) < R) sh.finish();
         this.combatXp('destruction', 7);
         break;
       }
@@ -153,13 +153,13 @@ export const magicMethods = {
         const LEN = 128, W2 = 22;
         sfx.play('glacier'); sc.shake(150, 0.006);
         for (let k = 1; k <= 8; k++) sc.fx.puff(this.x + f.x * k * 16, this.y + 3 + f.y * k * 16, 15, 5, 40, 0.4);
-        for (const e of sc.enemies.getChildren()) {
+        for (const e of sc.enemies.getChildren().slice()) {
           const dx = e.x - this.x, dy = e.y - (this.y + 3), along = dx * f.x + dy * f.y, across = Math.abs(dx * -f.y + dy * f.x);
           if (e.dead || along < 0 || along > LEN || across > W2 / 2) continue;
           const dealt = e.takeHit({ dmg: spellDamage({ base: sp.dmg, skill: this.spellPow(), perk: spellPerk('glacier') }), kx: f.x, ky: f.y, kb: 90, src: 'frost', element: 'frost', slow: 3 + (S.perks.frostbite ? 2 : 0), stun: 0.35 });
           sc.fx.text(e.x, e.y - 10, String(dealt), 15);
         }
-        for (const sh of sc.eshots.getChildren()) { const dx = sh.x - this.x, dy = sh.y - this.y; if ((dx * f.x + dy * f.y) > 0 && Math.hypot(dx, dy) < LEN) sh.finish(); }
+        for (const sh of sc.eshots.getChildren().slice()) { const dx = sh.x - this.x, dy = sh.y - this.y; if ((dx * f.x + dy * f.y) > 0 && Math.hypot(dx, dy) < LEN) sh.finish(); }
         this.combatXp('destruction', 6);
         break;
       }
@@ -170,7 +170,7 @@ export const magicMethods = {
         sc.time.delayedCall(900, () => {
           if (!sc.scene.isActive('Game')) return;
           sc.shake(320, 0.012); sfx.play('meteor_hit'); sc.fx.puff(tg.x, tg.y, 12, 16, 80, 0.7); sc.fx.puff(tg.x, tg.y, 13, 10, 50, 0.6); sc.fx.ring(tg.x, tg.y + 4, R / 24, 0.45, 'ring', 0xf4d460);
-          for (const e of sc.enemies.getChildren()) {
+          for (const e of sc.enemies.getChildren().slice()) {
             if (e.dead || Math.hypot(e.x - tg.x, e.y - tg.y) > R) continue;
             const dealt = e.takeHit({ dmg, kx: e.x - tg.x, ky: e.y - tg.y, kb: 190, src: 'fire', element: 'fire', stun: 0.8, forceStun: !e.isBoss, status: { type: 'burn', t: 4, dps: 6 } });
             sc.fx.text(e.x, e.y - 10, String(dealt), 12);
@@ -195,7 +195,7 @@ export const magicMethods = {
         sfx.play('thorns'); sc.shake(120, 0.004);
         for (let i = 0; i < 7; i++) { const a = (i / 7) * Math.PI * 2; sc.fx.puff(cx + Math.cos(a) * sp.r * 0.6, cy + Math.sin(a) * sp.r * 0.6, 8, 5, 20, 0.7); }
         sc.fx.ring(cx, cy + 4, sp.r / 32, 0.6, 'ring', 0x3f7050);
-        for (const e of sc.enemies.getChildren()) {
+        for (const e of sc.enemies.getChildren().slice()) {
           if (e.dead || Math.hypot(e.x - cx, e.y - cy) > sp.r) continue;
           const dealt = e.takeHit({ dmg: spellDamage({ base: sp.dmg, skill: this.spellPow(), perk: 1 }), kx: 0, ky: 0, kb: 0, src: 'poison', stun: 0.3, status: [{ type: 'root', t: 3 }, { type: 'bleed', t: 4, dps: 3 }] });
           sc.fx.text(e.x, e.y - 10, String(dealt), 8);
@@ -207,7 +207,7 @@ export const magicMethods = {
         sfx.play('sand'); sc.shake(160, 0.005);
         sc.fx.ring(this.x, this.y + 4, sp.r / 32, 0.6, 'ring', 0xa07850); sc.fx.ring(this.x, this.y + 4, sp.r / 46, 0.4, 'ring', 0xf4d460);
         for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; sc.fx.puff(this.x + Math.cos(a) * sp.r * 0.7, this.y + 3 + Math.sin(a) * sp.r * 0.7, i % 2 ? 10 : 13, 6, 50, 0.5); }
-        for (const e of sc.enemies.getChildren()) {
+        for (const e of sc.enemies.getChildren().slice()) {
           if (e.dead || Math.hypot(e.x - this.x, e.y - this.y) > sp.r) continue;
           const dealt = e.takeHit({ dmg: spellDamage({ base: sp.dmg, skill: this.spellPow(), perk: 1 }), kx: e.x - this.x, ky: e.y - this.y, kb: 120, src: 'spell', stun: 0.5, forceStun: !e.isBoss, status: [{ type: 'fear', t: 2.2 }, { type: 'slow', t: 3 }] });
           sc.fx.text(e.x, e.y - 10, String(dealt), 10);
@@ -224,7 +224,7 @@ export const magicMethods = {
           sc.shake(220, 0.009); sfx.play('sunbeam'); sc.flashScreen?.(40, 244, 212, 96);
           for (let k = 0; k < 8; k++) sc.fx.puff(tg.x, tg.y - k * 9, k % 2 ? 13 : 12, 5, 30, 0.45);
           sc.fx.ring(tg.x, tg.y + 4, sp.r / 24, 0.4, 'ring', 0xf4d460);
-          for (const e of sc.enemies.getChildren()) {
+          for (const e of sc.enemies.getChildren().slice()) {
             if (e.dead || Math.hypot(e.x - tg.x, e.y - tg.y) > sp.r) continue;
             const dealt = e.takeHit({ dmg, kx: e.x - tg.x, ky: e.y - tg.y, kb: 100, src: 'fire', element: 'fire', stun: 0.5, status: { type: 'burn', t: 3, dps: 5 } });
             sc.fx.text(e.x, e.y - 10, String(dealt), 13);
@@ -260,18 +260,18 @@ export const magicMethods = {
     if (id === 'frost') {
       sc.fx.text(this.x, this.y - 18, 'FROST BREATH', 15, 1);
       for (let i = -3; i <= 3; i++) { const a = Math.atan2(f.y, f.x) + i * 0.18; sc.fx.puff(this.x + Math.cos(a) * 30, this.y + 3 + Math.sin(a) * 30, 15, 6, 90, 0.6); sc.fx.puff(this.x + Math.cos(a) * 60, this.y + 3 + Math.sin(a) * 60, 6, 5, 70, 0.5); }
-      for (const e of sc.enemies.getChildren()) {
+      for (const e of sc.enemies.getChildren().slice()) {
         const dx = e.x - this.x, dy = e.y - this.y, d = Math.hypot(dx, dy);
         if (e.dead || d > T.r || d < 1 || (dx * f.x + dy * f.y) / d < 0.5) continue;
         const dealt = e.takeHit({ dmg: T.dmg * bonus.spell(), kx: dx, ky: dy, kb: 60, src: 'frost', element: 'frost', slow: T.slow, stun: 0.5, forceStun: !e.isBoss });
         sc.fx.text(e.x, e.y - 10, String(dealt), 15);
       }
-      for (const sh of sc.eshots.getChildren()) { const dx = sh.x - this.x, dy = sh.y - this.y; if (Math.hypot(dx, dy) < T.r && (dx * f.x + dy * f.y) > 0) sh.finish(); }
+      for (const sh of sc.eshots.getChildren().slice()) { const dx = sh.x - this.x, dy = sh.y - this.y; if (Math.hypot(dx, dy) < T.r && (dx * f.x + dy * f.y) > 0) sh.finish(); }
     } else if (id === 'cry') {
       this.cryT = T.time;
       sc.fx.text(this.x, this.y - 18, 'BATTLE CRY!', 12, 1);
       sc.fx.ring(this.x, this.y + 4, 1.4, 0.5, 'ring', 0xf08a30); sc.fx.ring(this.x, this.y + 4, 2.2, 0.7, 'ring', 0xf4d460);
-      for (const e of sc.enemies.getChildren()) {
+      for (const e of sc.enemies.getChildren().slice()) {
         if (e.dead || Math.hypot(e.x - this.x, e.y - this.y) > T.r) continue;
         e.takeHit({ dmg: 1, kx: e.x - this.x, ky: e.y - this.y, kb: 160, src: 'shout', stun: 0.7, forceStun: !e.isBoss });
       }
@@ -279,18 +279,18 @@ export const magicMethods = {
     } else if (id === 'surge') {
       sc.fx.text(this.x, this.y - 18, 'TIDAL SURGE', 8, 1);
       for (let k = 1; k <= 7; k++) sc.fx.puff(this.x + f.x * k * 17, this.y + 3 + f.y * k * 17, 15, 6, 60, 0.5);
-      for (const e of sc.enemies.getChildren()) {
+      for (const e of sc.enemies.getChildren().slice()) {
         const dx = e.x - this.x, dy = e.y - this.y, along = dx * f.x + dy * f.y, across = Math.abs(dx * -f.y + dy * f.x);
         if (e.dead || along < 0 || along > T.len || across > T.w / 2) continue;
         const dealt = e.takeHit({ dmg: T.dmg, kx: f.x, ky: f.y, kb: T.kb, src: 'shout', element: 'shock', stun: 1.1, forceStun: !e.isBoss });
         sc.fx.text(e.x, e.y - 10, String(dealt), 8);
       }
-      for (const sh of sc.eshots.getChildren()) { const dx = sh.x - this.x, dy = sh.y - this.y; if ((dx * f.x + dy * f.y) > 0 && Math.hypot(dx, dy) < T.len) sh.finish(); }
+      for (const sh of sc.eshots.getChildren().slice()) { const dx = sh.x - this.x, dy = sh.y - this.y; if ((dx * f.x + dy * f.y) > 0 && Math.hypot(dx, dy) < T.len) sh.finish(); }
     } else if (id === 'fire') {
       sc.fx.text(this.x, this.y - 18, 'DRAGONFIRE', 12, 1);
       sc.shake(380, 0.014);
       for (let i = -4; i <= 4; i++) { const a = Math.atan2(f.y, f.x) + i * 0.17; for (const rr of [26, 52, 78]) sc.fx.puff(this.x + Math.cos(a) * rr, this.y + 3 + Math.sin(a) * rr, i % 2 ? 12 : 13, 6, 80, 0.6); }
-      for (const e of sc.enemies.getChildren()) {
+      for (const e of sc.enemies.getChildren().slice()) {
         const dx = e.x - this.x, dy = e.y - this.y, d = Math.hypot(dx, dy);
         if (e.dead || d > T.r || d < 1 || (dx * f.x + dy * f.y) / d < 0.45) continue;
         const dealt = e.takeHit({ dmg: T.dmg * bonus.spell(), kx: dx, ky: dy, kb: 120, src: 'fire', element: 'fire', stun: 0.5, forceStun: !e.isBoss });
@@ -298,7 +298,7 @@ export const magicMethods = {
         sc.fx.text(e.x, e.y - 10, String(dealt), 12);
       }
       sc.breakAt(this.x + f.x * 40, this.y + f.y * 40, 40);
-      for (const sh of sc.eshots.getChildren()) { const dx = sh.x - this.x, dy = sh.y - this.y; if (Math.hypot(dx, dy) < T.r && (dx * f.x + dy * f.y) > 0) sh.finish(); }
+      for (const sh of sc.eshots.getChildren().slice()) { const dx = sh.x - this.x, dy = sh.y - this.y; if (Math.hypot(dx, dy) < T.r && (dx * f.x + dy * f.y) > 0) sh.finish(); }
     } else if (id === 'hearthcall') {
       sc.fx.text(this.x, this.y - 18, 'HEARTHCALL', 8, 1);
       sc.fx.ring(this.x, this.y + 4, T.r / 32, 0.6, 'ring', 0xf4d460); sc.fx.puff(this.x, this.y, 13, 14, 40, 0.6);
@@ -307,19 +307,19 @@ export const magicMethods = {
     } else if (id === 'cinderstep') {
       sc.fx.text(this.x, this.y - 18, 'CINDERSTEP', 12, 1);
       const L = T.len;
-      for (const e of sc.enemies.getChildren()) {
+      for (const e of sc.enemies.getChildren().slice()) {
         const dx = e.x - this.x, dy = e.y - (this.y + 3), along = dx * f.x + dy * f.y, across = Math.abs(dx * -f.y + dy * f.x);
         if (e.dead || along < 0 || along > L || across > 16) continue;
         const dealt = e.takeHit({ dmg: T.dmg * bonus.spell(), kx: f.x, ky: f.y, kb: 90, src: 'fire', element: 'fire', stun: 0.4, status: { type: 'burn', t: 3, dps: T.burn } });
         sc.fx.text(e.x, e.y - 10, String(dealt), 12);
       }
       for (let k = 1; k <= 6; k++) sc.fx.puff(this.x + f.x * k * (L / 6), this.y + 3 + f.y * k * (L / 6), k % 2 ? 12 : 13, 6, 40, 0.5);
-      let d = L; while (d > 8 && sc.solidAt(this.x + f.x * d, this.y + 4 + f.y * d)) d -= 8;
+      let d = 0; while (d < L && !sc.solidAt(this.x + f.x * (d + 8), this.y + 4 + f.y * (d + 8))) d += 8;      // stops at a wall or a gate, as Blink does
       this.setPosition(this.x + f.x * d, this.y + f.y * d); this.body.updateFromGameObject(); this.iframes = Math.max(this.iframes, 0.35);
     } else if (id === 'grasp') {
       sc.fx.text(this.x, this.y - 18, 'VERDANT GRASP', 8, 1);
       sc.fx.ring(this.x, this.y + 4, T.r / 32, 0.6, 'ring', 0x3f7050);
-      for (const e of sc.enemies.getChildren()) {
+      for (const e of sc.enemies.getChildren().slice()) {
         if (e.dead || Math.hypot(e.x - this.x, e.y - this.y) > T.r) continue;
         e.stun = Math.max(e.stun || 0, e.isBoss ? 0.7 : T.root); e.body.setVelocity(0, 0);
         e.dot = { dps: T.dps, t: T.root, col: 8, acc: 0, tick: 0 };
@@ -333,7 +333,7 @@ export const magicMethods = {
     sfx.play('shock');
     const ox = this.x + f.x * 6, oy = this.y + 3 + f.y * 6;
     let first = null, best = 1e9;
-    for (const e of sc.enemies.getChildren()) {
+    for (const e of sc.enemies.getChildren().slice()) {
       if (e.dead) continue;
       const dx = e.x - ox, dy = e.y + 2 - oy, d = Math.hypot(dx, dy);
       if (d > sp.range || d < 1) continue;
@@ -358,7 +358,7 @@ export const magicMethods = {
       this.gainXp('destruction', 3 + (cur.dead ? 3 : 0));
       mult *= 0.6;
       let nxt = null, nd = 52;
-      for (const e of sc.enemies.getChildren()) {
+      for (const e of sc.enemies.getChildren().slice()) {
         if (e.dead || hitSet.has(e)) continue;
         const d = Math.hypot(e.x - cur.x, e.y - cur.y);
         if (d < nd) { nd = d; nxt = e; }

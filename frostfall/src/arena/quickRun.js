@@ -93,7 +93,7 @@ export const quickMethods = {
     else if (kind === 'bomb') {
       bus.emit('toast', 'BOMB!', 13); sfx.play('nova'); this.shake(300, 0.012);
       this.fx.ring(p.x, p.y, 3.2, 0.5, 'ring', C[13]);
-      for (const e of this.enemies.getChildren()) {
+      for (const e of this.enemies.getChildren().slice()) {
         if (e.dead || !e.active || Math.hypot(e.x - p.x, e.y - p.y) > 78) continue;
         e.takeHit({ dmg: e.isBoss ? 40 : 60, kx: e.x - p.x, ky: e.y - p.y, kb: 220, src: 'bomb' });
       }
@@ -160,7 +160,7 @@ export const quickMethods = {
       if (!(b.dead || b.yieldDone)) return;
       a.boss = null; this.boss = null; a.cleared++; q.bossBeat = a.cleared; q.pts += 300 + 60 * Math.floor(a.cleared / RUSH_ORDER.length);
       this.ambientOverride = null;
-      for (const e of a.foes) if (e.active && !e.dead) e.despawn?.();
+      for (const e of this.enemies.getChildren().slice()) if (e.active && !e.dead && !e.isBoss) e.despawn();      // his helpers go with him
       a.foes = [];
       S.hp = Math.min(S.maxHp, S.hp + S.maxHp * 0.35); S.sp = S.maxSp;
       bus.emit('toast', `BOSS ${a.cleared} DOWN`, 13); sfx.play('quest'); music.play('victory');
