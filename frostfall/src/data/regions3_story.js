@@ -1,6 +1,7 @@
 // The people and quests of Lantern Glade (Glasswood), Lanternfall (the Underdeep) and Saltmarket (the Frozen Coast).
 // Registered into the shared NPC and quest tables (imported once by GameScene). Same recipe as regions2_story.js.
 import { S } from '../systems/state.js';
+import { bus } from '../systems/bus.js';
 import { say, choose } from '../systems/dialogue.js';
 import { NPC_DEFS, SCRIPTS } from './dialogue.js';
 import { buyMenu, sellMenu } from './services.js';
@@ -10,6 +11,7 @@ import { huntTarget, gatherTarget } from '../world/questwhere.js';
 import { startQuest, finishQuest } from '../systems/quests.js';
 import { addItem, addGold, count, removeItem } from '../systems/inventory.js';
 import { getRegion } from './maps.js';
+import { regionOfMap } from './regions.js';
 import { innMenu, cartographerMenu, smithMenu, tailorMenu } from './services2.js';
 import { addRep, rep, repTier, FACTIONS } from './factions.js';
 import { armouryMenu } from './emberhold.js';
@@ -262,11 +264,26 @@ QUESTS.pearls = {
   short: () => `Pearls ${Math.min(count('pearl'), 4)}/4`,
   objectives: (q) => [{ t: `Gather pearls from crabs and barnacles (${Math.min(count('pearl'), 4)}/4)`, done: count('pearl') >= 4 || q.status === 'done' }, { t: 'Bring them to Bryn', done: q.status === 'done' }],
 };
+// Any pirate of the coast counts, not only harpooners: a world holds none to four of those, but 15 or more of the rest (DA25).
+// Harpooners count as they always did (q.base), so a quest already under way keeps its number; q.crew counts the others, on
+// the coast and in its caves and Cove only (the same bandits walk the Reach).
+export const PIRATES = ['harpooner', 'bandit', 'archer', 'chief', 'fencer', 'reaver'];
+const PIRATE_GOAL = 6;
+export const piratesDown = (q) => Math.min(PIRATE_GOAL, killsSince(q || {}, 'harpooner') + (q?.crew || 0));
+bus.on('enemy:killed', (kind, e) => {
+  const q = S.quests.channel;
+  if (q?.status !== 'active' || !PIRATES.includes(kind) || regionOfMap(e?.scene?.mapId || S.map) !== 'coast') return;
+  if (kind !== 'harpooner') q.crew = (q.crew || 0) + 1;
+  queueMicrotask(() => {                              // after the kill is counted (systems/quests.js)
+    if (q.told || piratesDown(q) < PIRATE_GOAL) return;
+    q.told = true; bus.emit('toast', 'QUEST READY: TELL ANNEKE', 13);
+  });
+});
 QUESTS.channel = {
   title: 'Clear the Channel', giver: 'Guildmaster Anneke',
-  desc: 'Pirates harry the shipping lane with harpoons and pull sailors from their decks. The Tide Guild pays for every six harpooners you put down.',
-  short: (q) => (killsSince(q, 'harpooner') >= 6 ? 'Tell Anneke' : `Harpooners ${Math.min(killsSince(q, 'harpooner'), 6)}/6`),
-  objectives: (q) => [{ t: `Slay ice harpooners (${Math.min(killsSince(q, 'harpooner'), 6)}/6)`, done: killsSince(q, 'harpooner') >= 6 || q.status === 'done' }, { t: 'Tell Guildmaster Anneke', done: q.status === 'done' }],
+  desc: 'Pirates harry the shipping lane and pull sailors from their decks. The Tide Guild pays for six of them: harpooners, bandits, archers, fencers, reavers or their chiefs, anywhere on the Frozen Coast.',
+  short: (q) => (piratesDown(q) >= PIRATE_GOAL ? 'Tell Anneke' : `Coast pirates ${piratesDown(q)}/${PIRATE_GOAL}`),
+  objectives: (q) => [{ t: `Slay pirates on the Frozen Coast (${piratesDown(q)}/${PIRATE_GOAL})`, done: piratesDown(q) >= PIRATE_GOAL || q.status === 'done' }, { t: 'Tell Guildmaster Anneke', done: q.status === 'done' }],
 };
 QUESTS.saltrun = {
   title: 'A Quiet Run', giver: 'Quist the Fence',
@@ -276,7 +293,7 @@ QUESTS.saltrun = {
 };
 TARGETS.brinegut = () => { const p = poiOf('coast', S.flags.brinegutDead ? 'saltgate' : 'smugglercove'); return p ? { map: 'coast', x: p.x, y: p.y + 2 } : null; };
 TARGETS.pearls = () => (count('pearl') >= 4 ? target('coast', 'saltgate')() : gatherTarget('coast', 'pearl') || target('coast', 'saltgate')());
-TARGETS.channel = (q) => (killsSince(q || {}, 'harpooner') < 6 && huntTarget('coast', 'harpooner')) || target('coast', 'saltgate')();
+TARGETS.channel = (q) => (piratesDown(q) < PIRATE_GOAL && huntTarget('coast', PIRATES)) || target('coast', 'saltgate')();
 TARGETS.saltrun = () => (count('salt_crystal') >= 4 ? target('coast', 'saltgate')() : gatherTarget('coast', 'salt_crystal') || target('coast', 'saltgate')());
 
 SCRIPTS.salt_harbourmaster = giver({
@@ -290,7 +307,7 @@ SCRIPTS.salt_harbourmaster = giver({
 });
 SCRIPTS.salt_trader = () => trade('Rosalind', [{ id: 'hp_potion', price: 26 }, { id: 'hp_potion_g', price: 90 }, { id: 'mp_potion', price: 30 }, { id: 'arrows', price: 14, n: 10, name: 'Arrows x10' }, { id: 'smoked_pike', price: 44 }, { id: 'grilled_trout', price: 16 }, ...dailyWares('Rosalind', 3)],
   cyc('rosN', ['Sea-goods: salt, tar, rope and rumour. The rumour is on the house.', 'Everything here has been somewhere you have not.', 'Prices are fixed by the tide. The tide is a hard negotiator.']));
-SCRIPTS.salt_smith = () => smithMenu('Cormac', [{ id: 'steel_sword', price: 190, once: true }, { id: 'iron_greatsword', price: 230, once: true }, { id: 'iron_cuirass', price: 140, once: true }, { id: 'iron_shield', price: 120, once: true }, { id: 'harpoon', price: 280, once: true }, { id: 'iron_ingot', price: 28 }],
+SCRIPTS.salt_smith = () => smithMenu('Cormac', [{ id: 'steel_sword', price: 190, once: true }, { id: 'iron_greatsword', price: 230, once: true }, { id: 'iron_cuirass', price: 140, once: true }, { id: 'iron_shield', price: 120, once: true }, { id: 'harpoon', price: 280, once: true }, { id: 'harbor_crossbow', price: 1100, once: true }, { id: 'iron_ingot', price: 28 }],
   cyc('cormacN', ['Ships, spears, anchors. If it floats or hurts, I made it.', 'Salt water eats steel. I coat mine in whale-oil and good wishes.', 'Bring me a broken hull and I will bring you a better one.']));
 // the tailor: light and medium cloth gear, plus the Guild and Smugglers' own garments at the right standing
 SCRIPTS.salt_tailor = () => tailorMenu('Perpetua', cyc('perpN', ['Wool, oilcloth, and the occasional coat that is better than it looks.', 'Heavy armour keeps you alive. Good tailoring keeps you from being noticed. Which do you need?']));
@@ -315,19 +332,20 @@ export async function guildRankMenu(who, fid) {
 }
 SCRIPTS.salt_guildmaster = async function guildmaster() {
   const N = 'Anneke', q = S.quests.channel;
-  if (q.status === 'active' && killsSince(q, 'harpooner') >= 6) {
+  if (q.status === 'active' && piratesDown(q) >= PIRATE_GOAL) {
     await say(N, 'Six! The lane is clear and the sailors are alive. The Guild pays its debts.');
     addGold(300); addItem('hp_potion_g', 2, true); addRep('tide', 20); finishQuest('channel');
     return;
   }
   if (q.status === 'inactive') {
     await say(N, 'The Tide Guild keeps the shipping lanes open and the sailors counted. Lately, pirates have been pulling them overboard with harpoons.');
-    await say(N, 'Put down six of the harpooners and the Guild will remember you. We remember well.');
+    await say(N, 'Put down six pirates, harpooner or deckhand, and the Guild will remember you. We remember well.');
     const c = await choose(['I will clear the lane.', 'Not today.']);
-    if (c === 0) { startQuest('channel'); q.base = S.kills.harpooner || 0; await say(N, 'They lurk on the ice shelf. Watch for the line: it pulls.'); }
+    if (c === 0) { startQuest('channel'); q.base = S.kills.harpooner || 0; q.crew = 0; await say(N, 'They camp on the ice shelf and work out of the Cove. Watch for the harpoon: the line pulls.'); }
     return;
   }
-  await say(N, cyc('annekeN', ['The Guild is older than the ice. Mostly.', 'We do not ask where you came from. We do ask whether you will stay.']));
+  if (q.status === 'active') await say(N, `${piratesDown(q)} of ${PIRATE_GOAL}. Any pirate on the Coast will do. We are not particular.`);
+  else await say(N, cyc('annekeN', ['The Guild is older than the ice. Mostly.', 'We do not ask where you came from. We do ask whether you will stay.']));
   for (;;) {
     const c = await choose(['Guild rank', 'Guild armoury', 'Leave']);
     if (c === 0) await guildRankMenu(N, 'tide'); else if (c === 1) await armouryMenu(N, ['tide']); else return;

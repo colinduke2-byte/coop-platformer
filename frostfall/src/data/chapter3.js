@@ -18,17 +18,19 @@ export const SEAL_QUESTS = { delvers: 'silence', anvil: 'missingpage', wardens: 
 export const sealCount = () => Object.values(SEAL_QUESTS).filter((q) => S.quests[q]?.status === 'done').length;
 
 // The Anvil Court's seal: Goran's confession, the page under the old foundry's anvil on the Ashen Peaks, and Brannoch.
+// Read in this run? New Game+ keeps your lore, so there the page must be read again at the foundry on the Peaks (DA29).
+export const pageRead = () => !!S.flags.foundryPage || (!S.ngPlus && !!S.lore?.foundry);
 QUESTS.missingpage = {
   title: 'The Missing Page', giver: 'Old Goran',
   desc: 'A page was cut from the Book of Chains a thousand years ago. Goran says the smith who forged the chain took it to his forge on the Ashen Peaks. Read it, and tell Brannoch what the Court made.',
-  short: () => (S.lore?.foundry ? 'Tell Brannoch what the page said' : 'Find the page at the old foundry on the Ashen Peaks'),
+  short: () => (pageRead() ? 'Tell Brannoch what the page said' : 'Find the page at the old foundry on the Ashen Peaks'),
   objectives: (q) => [
-    { t: 'Find the page at the old foundry on the Ashen Peaks', done: !!S.lore?.foundry || q.status === 'done' },
+    { t: 'Find the page at the old foundry on the Ashen Peaks', done: pageRead() || q.status === 'done' },
     { t: 'Tell Brannoch Redhammer what it said', done: q.status === 'done' },
   ],
 };
 TARGETS.missingpage = () => {
-  if (S.lore?.foundry) return { map: 'emberhold', x: EMBERHOLD.forge.x, y: EMBERHOLD.forge.y };
+  if (pageRead()) return { map: 'emberhold', x: EMBERHOLD.forge.x, y: EMBERHOLD.forge.y };
   const p = poi('ashen', 'foundry'); return p ? { map: 'ashen', x: p.x, y: p.y + 2 } : null;
 };
 

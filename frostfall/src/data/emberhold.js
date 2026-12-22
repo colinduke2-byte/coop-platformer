@@ -21,7 +21,7 @@ import { setSummary } from '../systems/sets.js';
 import { EMBERHOLD } from './emberhold_map.js';
 import { heartsHeld } from './hearts.js';
 import { setCompanion } from '../systems/companion.js';
-import { SEAL_QUESTS, sealCount } from './chapter3.js';
+import { SEAL_QUESTS, sealCount, pageRead } from './chapter3.js';
 import { TUNE } from './tuning.js';
 import { getRegion } from './maps.js';
 import { fromOn, nearestOf } from '../world/questmarks.js';
@@ -159,7 +159,7 @@ SCRIPTS.goran = async function goran() {
     if (c === 0) { startQuest('missingpage'); await say(N, 'Go gently. He was a better smith than any of us, and a worse liar.'); }
     return;
   }
-  if (q.status === 'active') { await say(N, S.lore?.foundry ? 'You have read it. I can see it on you. Go to Brannoch.' : 'The old foundry, on the Peaks, among the cold anvils. Under the anvil. Do not make me say it twice.'); return; }
+  if (q.status === 'active') { await say(N, pageRead() ? 'You have read it. I can see it on you. Go to Brannoch.' : 'The old foundry, on the Peaks, among the cold anvils. Under the anvil. Do not make me say it twice.'); return; }
   await say(N, cyc('goranN', [
     'My master\'s master\'s master was the Court\'s smith when the Kings came. We still keep his tongs. Do you know what he made the chain from? Not iron.',
     'The Hollow Kings brought him a sack of something grey and warm. They said: bind the Winter. He never asked what it was. Brannoch still does not know.',
@@ -339,7 +339,7 @@ async function masterTemperMenu(who) {
 
 SCRIPTS.brannoch = async function brannoch() {
   const N = 'Brannoch', q = S.quests.anvilcore, mp = S.quests.missingpage;
-  if (mp?.status === 'active' && S.lore?.foundry) {
+  if (mp?.status === 'active' && pageRead()) {
     await say(N, 'Goran sent you. I can tell by your face. ...Say it, then. What did the page say?');
     await say(N, 'Not iron. We forged the chain from the First Fire, which the Kings buried under this mountain so the world would never burn. When you loosened the Winter, you loosened the fire that held it.');
     await say(N, 'A thousand years of smiths, and not one of us asked why the chain was warm. The Court\'s seal. Take it. It is warm too. Now we both know why.');

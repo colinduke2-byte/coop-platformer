@@ -17,13 +17,13 @@ const at = (rid, p) => (p ? { map: mapOf(rid), x: p.x, y: p.y } : null);
 // places (or roaming spots) where creatures of `kinds` live in region `rid`
 export function huntSpots(rid, kinds) {
   const want = new Set(Array.isArray(kinds) ? kinds : [kinds]), reg = getRegion(rid);
-  const camps = new Map(), roam = [];
+  const camps = new Map(), roam = [], old = new Map();
   for (const [i, e] of reg.entities.entries()) {
     if (e.t !== 'enemy' || !want.has(e.kind) || isGone(`${mapOf(rid)}:${i}`)) continue;     // killed and not back yet
-    if (e.camp) { if (!S.bounty?.[e.camp] && !camps.has(e.camp)) { const p = reg.pois.find((q) => q.id === e.camp); if (p) camps.set(e.camp, { x: p.x, y: p.y + 2 }); } }
+    if (e.camp) { const to = S.bounty?.[e.camp] ? old : camps; if (!to.has(e.camp)) { const p = reg.pois.find((q) => q.id === e.camp); if (p) to.set(e.camp, { x: p.x, y: p.y + 2 }); } }
     else roam.push({ x: e.x, y: e.y });
   }
-  return camps.size ? [...camps.values()] : roam;
+  return camps.size ? [...camps.values()] : roam.length ? roam : [...old.values()];     // last: a cleared place whose crew is back
 }
 export const huntTarget = (rid, kinds) => at(rid, nearestOf(huntSpots(rid, kinds), from(rid)));
 

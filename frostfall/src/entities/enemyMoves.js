@@ -90,9 +90,10 @@ export const LATE_AFFIXES = {
 const fits = { unflinching: (e) => e.cfg.kind === 'melee', relentless: (e) => e.cfg.kind === 'melee' || e.cfg.kind === 'lunge', duellist: (e) => e.cfg.kind === 'melee', marksman: (e) => e.cfg.kind === 'shoot' };
 export const lateAffixesFor = (e) => ((e.progressF || 0) > TUNE.combat.late.affixAt ? Object.keys(LATE_AFFIXES).filter((k) => fits[k](e)) : []);
 
-// Duellist: turns your third combo blow aside. Returns true when it parried.
+// Duellist: turns your third combo blow aside, the heavy finisher of a sword, spear, halberd or greatsword too (EN15). Weapons
+// with two blows are never parried, and neither is a heavy attack: it starts the combo again. Returns true when it parried.
 export function duel(e, info) {
-  if (!e.duellist || info.src !== 'melee' || info.heavy || e.stun > 0 || e.state === 'attack') return false;
+  if (!e.duellist || info.src !== 'melee' || e.stun > 0 || e.state === 'attack') return false;
   const p = e.scene.player;
   if (info.ally || (info.from && info.from !== p)) return false;     // only your own combo: a companion's blow is never parried
   if (!p || p.comboN !== 2) return false;

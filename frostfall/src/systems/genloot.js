@@ -46,6 +46,7 @@ const BASES = {
 };
 const SLOT_WEIGHT = [['weapon', 34], ['bow', 12], ['shield', 12], ['armor', 22], ['helmet', 10], ['charm', 16]];
 
+const LIGHT_LINE = { weapon: 'SWINGS COST 15% LESS', armor: '+4% SPEED', helmet: '+4% SPEED' };
 // Affixes: where they may roll, how they change the item, and their name part.
 const AFFIXES = [
   { id: 'keen', slots: ['weapon', 'bow'], pre: 'Keen', apply: (it, k) => { it.keen = +(0.08 + 0.05 * k).toFixed(2); it.dmg = Math.round(it.dmg * (1 + it.keen)); }, line: (it) => `+${Math.round(it.keen * 100)}% DAMAGE` },
@@ -55,14 +56,15 @@ const AFFIXES = [
   { id: 'rime', group: 'elem', slots: ['weapon'], suf: 'of Rime', apply: (it, k) => { it.elem = { type: 'frost', power: 3 + 2 * k }; }, line: (it) => `HITS AS FROST +${it.elem.power}, SLOWS` },
   { id: 'storm', group: 'elem', slots: ['weapon'], suf: 'of Storms', apply: (it, k) => { it.elem = { type: 'shock', power: 4 + 2 * k }; }, line: (it) => `HITS AS SHOCK +${it.elem.power}` },
   { id: 'swift', slots: ['weapon'], pre: 'Swift', apply: (it) => { it.swing = +((it.swing || 1) * 0.88).toFixed(2); }, line: () => 'FASTER SWINGS' },
-  { id: 'light', slots: ['weapon', 'bow', 'armor', 'helmet'], pre: 'Light', apply: (it) => { it.costMul = +((it.costMul || 1) * 0.85).toFixed(2); it.moveMul = +((it.moveMul || 1) * 1.04).toFixed(2); }, line: () => 'CHEAPER, QUICKER' },
+  // SY19: only a weapon's swings read costMul, and only armour and helmets move you faster: each piece gets, and says, its own half
+  { id: 'light', slots: ['weapon', 'armor', 'helmet'], pre: 'Light', apply: (it) => { if (it.slot === 'weapon') it.costMul = +((it.costMul || 1) * 0.85).toFixed(2); else it.moveMul = +((it.moveMul || 1) * 1.04).toFixed(2); }, line: (it) => LIGHT_LINE[it.slot] },
   { id: 'hardy', slots: ['armor', 'charm', 'shield', 'helmet'], pre: 'Hardy', apply: (it, k) => { it.maxHp = (it.maxHp || 0) + 15 + 8 * k; }, line: (it) => `+${it.maxHp} HEALTH` },
   { id: 'arcane', slots: ['armor', 'charm', 'helmet'], pre: 'Arcane', apply: (it, k) => { it.maxMp = (it.maxMp || 0) + 18 + 8 * k; }, line: (it) => `+${it.maxMp} MANA` },
   { id: 'vigor', slots: ['armor', 'charm', 'helmet'], pre: 'Vigorous', apply: (it, k) => { it.maxSp = (it.maxSp || 0) + 18 + 8 * k; }, line: (it) => `+${it.maxSp} STAMINA` },
   { id: 'ward', slots: ['armor', 'shield', 'helmet'], suf: 'of the Bear', apply: (it, k) => { if (it.armor != null) it.armor = +(it.armor + 0.04 + 0.02 * k).toFixed(2); else it.block = +Math.min(0.9, it.block + 0.06).toFixed(2); }, line: () => 'TOUGHER' },
   { id: 'shadow', slots: ['armor', 'charm', 'helmet'], suf: 'of Shadows', apply: (it) => { it.detectMul = 0.8; }, line: () => 'HARDER TO SPOT' },
   { id: 'steady', slots: ['shield'], pre: 'Steady', apply: (it) => { it.cost = +((it.cost || 1) * 0.8).toFixed(2); }, line: () => 'BLOCKING COSTS LESS' },
-  { id: 'greed', slots: ['charm', 'armor', 'helmet'], suf: 'of Plenty', apply: (it, k) => { it.goldMul = +(1 + TUNE.economy.plenty[0] + TUNE.economy.plenty[1] * k).toFixed(3); }, line: (it) => `+${Math.round((it.goldMul - 1) * 1000) / 10}% GOLD FOUND` },
+  { id: 'greed', slots: ['charm', 'armor', 'helmet', 'bow'], suf: 'of Plenty', apply: (it, k) => { it.goldMul = +(1 + TUNE.economy.plenty[0] + TUNE.economy.plenty[1] * k).toFixed(3); }, line: (it) => `+${Math.round((it.goldMul - 1) * 1000) / 10}% GOLD FOUND` },
 ];
 
 const pickW = (list, r) => { let t = list.reduce((a, [, w]) => a + w, 0) * r; for (const [v, w] of list) { t -= w; if (t <= 0) return v; } return list[0][0]; };
@@ -160,7 +162,7 @@ export function registerGen(id, def) {
 onStateReset((st) => { for (const id of Object.keys(ITEMS)) if (id.startsWith('g_') && !st.gen?.[id]) delete ITEMS[id]; });
 // Re-register every generated item from a loaded save.
 export function rehydrateGen() {
-  for (const [id, def] of Object.entries(S.gen || {})) { fixOldHeavy(def); ITEMS[id] = def; iconBuilder?.(id, def); }
+  for (const [id, def] of Object.entries(S.gen || {})) { fixOldHeavy(def); fixOldLight(def); ITEMS[id] = def; iconBuilder?.(id, def); }
   rehydrateInst();                                    // and the per-item instances of handcrafted gear (PR-08)
 }
 // PR-09: generated Plate and Greathelms from older saves carried their own speed penalty on top of the heavy class's; take it out.
@@ -171,6 +173,18 @@ function fixOldHeavy(def) {
   const m = +(def.moveMul / was).toFixed(2);
   if (Math.abs(m - 1) < 0.005) delete def.moveMul; else def.moveMul = m;
   def.heavyFixed = true;
+}
+// SY19: Light gear from older saves said CHEAPER, QUICKER on every piece. Give it the text of the half that works, and take the
+// other half off, so the gear card does not show it. On a bow neither half did anything: the line goes, the name stays.
+const OLD_LIGHT = 'CHEAPER, QUICKER';
+function fixOldLight(def) {
+  const i = (def.affixLines || []).indexOf(OLD_LIGHT);
+  if (i < 0) return;
+  const slot = def.slot || SLOT_OF_TYPE[def.type], line = LIGHT_LINE[slot];
+  if (line) def.affixLines[i] = line; else def.affixLines.splice(i, 1);
+  def.desc = (def.desc || '').replace(line ? OLD_LIGHT : `${OLD_LIGHT}. `, line || '');
+  if (slot === 'weapon' || slot === 'bow') delete def.moveMul;
+  if (slot !== 'weapon') delete def.costMul;
 }
 export const rarityOf = (id) => RARITY.find((r) => r.id === ITEMS[id]?.rarity) || null;
 

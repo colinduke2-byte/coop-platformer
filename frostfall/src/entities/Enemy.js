@@ -719,7 +719,8 @@ export default class Enemy extends Phaser.Physics.Arcade.Sprite {
     // world's weather (WQ19): rain weakens fire blows (spells, fire arrows) on maps that have weather; burns keep their ticks
     const wet = info.src !== 'dot' && (sc.def?.snow || sc.def?.outdoors || sc.def?.stream) ? weatherMul(info.element, S.weather) : 1;
     const em = elementMult(this.cfg, info.element) * wet;
-    let dmg = Math.max(1, Math.round(info.dmg / modMul('foeHpMul') * em * this.takenMul * (this.wallMul || 1) * (info.src === 'dot' ? 1 : modMul('dealMul'))));
+    // SHOCK: +25% damage taken (EN16). Never on a boss: its statuses do not run out
+    let dmg = Math.max(1, Math.round(info.dmg / modMul('foeHpMul') * em * this.takenMul * (this.wallMul || 1) * (this.isBoss ? 1 : statusMods(this).takenMul) * (info.src === 'dot' ? 1 : modMul('dealMul'))));
     // armour: only a parry (or a guard-break) opens a knight up; everything else mostly bounces
     if (this.cfg.armored && info.src !== 'shout') {
       if (this.openT > 0) { dmg = Math.round(dmg * 1.6); }

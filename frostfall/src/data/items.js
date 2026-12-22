@@ -143,7 +143,6 @@ export const ITEMS = {
   treasure_map: { name: 'Treasure Map', type: 'map', icon: ['scroll', 13], value: 30, desc: 'Read (E): marks a buried chest somewhere in the Reach.' },
   warmth: { name: 'Spring Warmth', type: 'misc', icon: ['dish', 15], value: 0, food: { regen: 1.0, maxSp: 15 }, desc: 'Warmed through by a hot spring.' },
   pet_whistle: { name: 'Pet Whistle', type: 'whistle', icon: ['fang', 13], value: 0, desc: 'Use (E in Items) to swap between your hound and your bear cub.' },
-  frost_hound_bone: { name: 'Hound Whistle', type: 'misc', icon: ['fang', 6], value: 0, desc: 'Carved from bone. Calls your frost hound.' },
   // elixirs: strong, short buffs with a side effect (see systems/elixir.js)
   berserker_draught: { name: 'Berserker Draught', type: 'elixir', icon: ['potion', 11], value: 70, elixir: { dmgMul: 1.3, takenMul: 1.2, dur: 90 }, desc: 'Drink (E): +30% damage, but you take 20% more. 90 seconds.' },
   quicksilver_tonic: { name: 'Quicksilver Tonic', type: 'elixir', icon: ['potion', 15], value: 60, elixir: { moveMul: 1.18, takenMul: 1.1, dur: 90 }, desc: 'Drink (E): move 18% faster, but you take 10% more. 90 seconds.' },

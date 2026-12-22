@@ -80,7 +80,7 @@ Skills level **by use** (five of them), so use what you want to improve:
   - The pack marks gear that beats what you wear (green up) or not (red down), and the details list what would change.
 - **Sockets**: better weapons and armour have slots for **gems** and **runes**. Runes add effects (burn, chill, shock, life-drain, thorns, warding). Set them at the rune-cutter in Emberhold.
 - **Food and alchemy**: cook meals at campfires for buffs; brew potions. Always carry a few.
-- **Companions**: hire *Ragna* in Hollowfrost, or recruit *Pell* in Emberhold. One at a time. Talk to them and choose *Orders*: stay close, hold the spot, or hunt on their own.
+- **Companions**: hire *Ragna* in Hollowfrost, or recruit *Pell* in Emberhold. One at a time. Talk to them and choose *Orders*: stay close, hold the spot, or hunt on their own. Ragna costs 150 gold to hire, and nothing once you have taken up *Ragna's Company*. Her spent arrows are yours to pick up: a perk of bringing an archer.
 - **Capstone perks** (the end of the perk list) unlock at skill level 12 after either perk of the fork at 8: Unbroken, Deadeye, Archmage, Second Wind and Assassin.
 - **Mastery**: at skill 15 and 20 every skill gives a reward of its own (cheaper swings, faster draws, cheaper spells, stronger heals, harder to see; then +10% damage and the like). The Skills tab shows the next one from level 10.
 - **Inns and chartmakers** (Reedwick, Skarn Hold): a room heals, saves and sleeps until morning; a rumour names a place you have not found; a chart reveals the map around you.

@@ -25,7 +25,7 @@ export const zoneMethods = {
       this.fx.puff(z.x, z.y, 15, 6, 40, 0.5);
       this.shake(120, 0.005);
       const pc = this.player.body.center;
-      if (Math.hypot(pc.x - z.x, pc.y - z.y) < z.r + 3) this.player.hurt(z.dmg, z.x, z.y, { kb: 110, attacker: z.owner });
+      if (Math.hypot(pc.x - z.x, pc.y - z.y) < z.r + 3) this.player.hurt(z.dmg, z.x, z.y, { kb: 110, attacker: z.owner, burst: true });
       z.disc.destroy(); z.rg.destroy();
       this.zones.splice(i, 1);
     }

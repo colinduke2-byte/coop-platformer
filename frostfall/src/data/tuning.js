@@ -510,3 +510,6 @@ TUNE.companion = {
   hound: { hp: 0.7, reach: 4, wind: 0.24, dash: 180, back: 160, backPx: 28, cd: 0.9, speed: 106, stun: 0.15, kb: 50 },
   ragna: { hp: 0.7, dmg: 8, cd: 1.3, keep: 70, near: 40, speed: 64, arrow: 220, lineClear: 12 },
 };
+
+// ---- review backlog (stage142)
+TUNE.burst = { reach: 45 };     // px: dodging or parrying a ground burst stuns its caster only this close (a slam lands within ~40)

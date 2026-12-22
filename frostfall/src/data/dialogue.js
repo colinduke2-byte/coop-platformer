@@ -331,6 +331,13 @@ export async function ragna() {
     }
     await say(R, 'The Keep is not going anywhere. Neither, I fear, are they.');
   }
+  if (S.quests.company.status !== 'inactive') {     // her bow is yours, for nothing, once you ride for her company (DA28)
+    await say(R, 'I said my bow was yours, for nothing. I meant it. Shall we?');
+    if ((await choose(['Walk with me, Ragna', 'Not now'])) !== 0) return;
+    setCompanion('ragna');
+    await say(R, 'Lead on. I will keep to your heels and my arrows will keep to their throats.');
+    return;
+  }
   await say(R, 'Sellsword. Archer. Cheap, for what I do. 150 gold and I will follow you and shoot anything that bites.');
   const c = await choose(['Hire Ragna (150G)', 'Not now']);
   if (c !== 0) return;

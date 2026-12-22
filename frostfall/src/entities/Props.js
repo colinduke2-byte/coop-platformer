@@ -206,6 +206,7 @@ export class Lore extends Phaser.GameObjects.Image {
     const b = LORE[this.id];
     const first = !S.lore[this.id];
     S.lore[this.id] = true;
+    if (this.id === 'foundry' && this.scene.mapId === 'ashen') S.flags.foundryPage = true;      // this run's page (DA29): lore itself is kept in New Game+
     if (first) { bus.emit('toast', 'NEW LORE: ' + b.title.toUpperCase(), 15); sfx.play('quest'); }
     await runScript(async () => { for (const l of b.text) await say(b.title, l); });
   }

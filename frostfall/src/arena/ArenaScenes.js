@@ -44,7 +44,7 @@ export class ArenaSetupScene extends Phaser.Scene {
     this.rows.forEach((o, i) => o.setFont(this.list[i].off ? 'f4' : i === this.sel ? 'f13' : 'f6'));
     this.cursor.y = this.rows[this.sel].y;
     // each hero card names its key moves in the keys or buttons in use (NP17)
-    const lines = h.id === 'own' ? [['YOUR HERO', 13], [h.off ? 'NO SAVE FOUND.' : 'YOUR CURRENT SAVE,', 6], [h.off ? 'START A GAME FIRST.' : 'GEAR AND LEVELS AS THEY ARE.', 6], ['NOTHING IS SAVED OR LOST.', 4]] : [[hero.name, hero.col], ...hero.blurb.map((b) => [b, 6]), [padHint(hero.keys, 34), 15]];
+    const lines = h.id === 'own' ? [['YOUR HERO', 13], [h.off ? 'NO SAVE FOUND.' : 'YOUR CURRENT SAVE,', 6], [h.off ? 'START A GAME FIRST.' : 'GEAR COUNTS AS +10 AT MOST.', 6], ['NOTHING IS SAVED OR LOST.', 4]] : [[hero.name, hero.col], ...hero.blurb.map((b) => [b, 6]), [padHint(hero.keys, 34), 15]];
     const locked = mode.id !== 'daily' && !arenaUnlocked(arena.id);
     // PR-24: cloak (best score) and run modifier (best wave); a locked one is shown with what opens it
     const cloak = ARENA_CLOAKS[this.cloakI], cl = !cloakOpen(cloak, this.rec), md = mode.id === 'daily' ? null : ARENA_MODS[this.modI], ml = md && !modOpen(md, this.rec);

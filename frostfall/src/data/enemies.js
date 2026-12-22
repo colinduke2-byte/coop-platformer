@@ -301,7 +301,7 @@ Object.assign(ENEMIES, {
   sentinel: {
     name: 'Bone Sentinel', tex: 'spr_sentinel', leash: 64, armored: true, bark: 'undead', weak: { fire: 1.3, shock: 1.1, frost: 0.3 }, hp: 120, speed: 22, chase: 40, dmg: 26, detect: 70,
     kind: 'melee', range: 24, windup: 0.85, atkDur: 0.18, recover: 0.9, cooldown: 0.9, kbResist: 0.8,
-    body: [8, 7, 4, 9], loot: { gold: [20, 40], drops: [['rune_thorns', 0.05], ['iron_ingot', 0.5], ['bone_dust', 0.8], ['gem_onyx', 0.06], ['court_halberd', 0.05]] },
+    body: [8, 7, 4, 9], loot: { gold: [20, 40], drops: [['rune_thorns', 0.05], ['iron_ingot', 0.5], ['bone_dust', 0.8], ['gem_onyx', 0.06], ['court_halberd', 0.05], ['nordic_greatsword', 0.08]] },
   },
   stalker: {
     name: 'Moss Stalker', tex: 'spr_stalker', ambush: true, bark: 'human', weak: { fire: 1.6 }, hp: 52, speed: 34, chase: 80, dmg: 16, detect: 92,

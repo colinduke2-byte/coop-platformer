@@ -165,10 +165,12 @@ export function saveGame(scene, { auto = false, quiet = false, slot = auto || qu
   }
 }
 
+const RETIRED = ['frost_hound_bone'];       // items that no longer exist (the Hound Whistle did nothing): dropped from old saves
 function loadData(d) {
   d = migrate(d);
   const s = { ...d.s };
   if (s.fog) { const f = {}; for (const [m, v] of Object.entries(s.fog)) f[m] = typeof v === 'string' ? decodeFog(v) : ''; s.fog = f; }
+  for (const box of [s.inv, s.stash, s.found]) if (box) for (const id of RETIRED) delete box[id];
   loadInto(s);
   rehydrateGen();
   recalc();

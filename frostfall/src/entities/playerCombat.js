@@ -287,7 +287,7 @@ export const combatMethods = {
     if (this.mode === 'dead' || this.mode === 'lying') return false;
     if (this.iframes > 0 || this.invuln > 0) {
       // rolling at the very last moment is a perfect dodge: slow motion, stamina back, and a counter-attack bonus
-      if (this.mode === 'roll' && opts.attacker && !opts.attacker.dead && this.scene.t - (this.rollStart ?? -9) <= P.perfect.window && this.scene.t - (this.lastPerfect ?? -9) > 0.7) this.perfectDodge(opts.attacker, !!opts.ranged);
+      if (this.mode === 'roll' && opts.attacker && !opts.attacker.dead && this.scene.t - (this.rollStart ?? -9) <= P.perfect.window && this.scene.t - (this.lastPerfect ?? -9) > 0.7) this.perfectDodge(opts.attacker, !!opts.ranged || this.farBurst(opts));
       return false;
     }
     const sc = this.scene;
@@ -310,7 +310,7 @@ export const combatMethods = {
         facing: this.face, from: n, reduction: sh.block, arc: P.block.arc,
       });
       if (r.blocked) {
-        if (r.parried) { this.onParry(opts.attacker, sx, sy, opts.proj); return true; }
+        if (r.parried) { this.onParry(this.farBurst(opts) ? null : opts.attacker, sx, sy, opts.proj); return true; }
         const cost = blockStaminaCost(incoming, sh.cost);
         if (S.sp >= cost) {
           S.sp -= cost; this.spDelay = P.regenDelay + 0.3;
@@ -391,6 +391,9 @@ export const combatMethods = {
     this.scene.fx.text(this.x, this.y - 10, String(n), col, 0.5);
     if (S.hp <= 0) { S.hp = 0; this.nemesisDeath = null; this.mode = 'dead'; this.body.setVelocity(0, 0); sfx.play('die'); bus.emit('player:dead'); }
   },
+  // EN18: a ground burst (world/zones.js) dodged or parried does not stun the one who called it up, unless that foe is right
+  // beside you (a slam at its own feet). A boss is never opened by one. The burst itself still burns, chills and crushes.
+  farBurst({ burst, attacker: a }) { return !!burst && !!a && (!!a.isBoss || Math.hypot(a.x - this.x, a.y - this.y) > TUNE.burst.reach); },
   onParry(attacker, sx, sy, proj = null) {
     const sc = this.scene;
     this.parried = true;                                     // CB10: this raise of the shield caught something

@@ -53,7 +53,7 @@ for (const [id, name, tex] of [
 ]) NPC_DEFS[id] = { name, tex };
 
 // ----------------------------------------------------------------------------------------------- the chain factory
-// A chain is 3 linked quests from one giver. goal kinds: { kills: [kind, n] } { have: [item, n] } { cleared: [regex, n, label] } { sula: true }
+// A chain is 3 linked quests from one giver. goal kinds: { kills: [kind, n], back?: region (features/hunt_restock.js) } { have: [item, n] } { cleared: [regex, n, label] } { sula: true }
 const goalDone = (g, q) => (g.kills ? killsSince(q, g.kills[0]) >= g.kills[1] : g.have ? count(g.have[0]) >= g.have[1] : g.cleared ? cleared(g.cleared[0]) >= g.cleared[1] : false);
 const goalText = (g, q) => (g.kills ? `${Math.min(killsSince(q, g.kills[0]), g.kills[1])}/${g.kills[1]} ${g.kills[2] || g.kills[0]}` : g.have ? `${Math.min(count(g.have[0]), g.have[1])}/${g.have[1]} ${g.have[2] || g.have[0]}` : `${Math.min(cleared(g.cleared[0]), g.cleared[1])}/${g.cleared[1]} ${g.cleared[2]}`);
 export const CHAINS = [];
@@ -180,8 +180,8 @@ chain({ id: 'dew', npc: 'vale_herbalist', who: 'Dahlia', giver: 'Dahlia the herb
     intro: ['I brew a dew that wakes the blood like a slap of sunlight. I am out of valeroot.', 'Five, from the meadows. They look like weeds. They are, but sweet ones.'], go: 'Look in the flower fields, at the edge of the paths.', progress: 'Five valeroot.', thanks: ['Fresh! You have the eye. Here: crush the root, never chop it, or it sulks. Now you know my whole secret.'], pay() { addGold(120); addItem('hp_potion', 3, true); } },
   { title: 'Sunpetals at Noon', label: 'Gather sunpetals', goal: { have: ['sunpetal', 5, 'sunpetal'] }, desc: 'Sunpetals follow the light and make the draught sing. Five are needed.',
     intro: ['Now the second ingredient. Sunpetals. They face the sun, so look where the light falls.', 'Five more. And thank you for the first five.'], go: 'Noon is best. They sulk at dusk.', progress: 'Five sunpetals.', thanks: ['Golden! Not a bruise on them.'], pay() { addGold(160); addItem('mp_potion_g', 2, true); } },
-  { title: 'The Thieving Sprites', label: 'Catch dew sprites', goal: { kills: ['dewsprite', 6, 'dew sprites'] }, desc: 'Dew sprites steal the morning dew from the garden to mend their wounded. Dahlia wants six of them gone.',
-    intro: ['Something has been drinking the garden\'s dew. It is the sprites. Healing each other with my dew!', 'Six should do. Kill them first when you see them in a group.'], go: 'They keep their distance. Corner them.', progress: 'Six dew sprites.', thanks: ['The dew will gather again. You are kind to those who need it.'], pay() { addGold(240); addItem('dew_essence', 3, true); addItem('mp_potion_g', 2, true); } },
+  { title: 'The Thieving Sprites', label: 'Catch dew sprites', goal: { kills: ['dewsprite', 6, 'dew sprites'], back: 'vale' }, desc: 'Dew sprites steal the morning dew from the garden to mend their wounded. Dahlia wants six of them gone.',
+    intro: ['Something has been drinking the garden\'s dew. It is the sprites. Healing each other with my dew!', 'Six should do. Kill them first when you see them in a group.'], go: 'They keep their distance. Corner them. If you run out of sprites, wait: they come back with the dew.', progress: 'Six dew sprites.', thanks: ['The dew will gather again. You are kind to those who need it.'], pay() { addGold(240); addItem('dew_essence', 3, true); addItem('mp_potion_g', 2, true); } },
 ] });
 chain({ id: 'thorns', npc: 'vale_gardener', who: 'Ash', giver: 'Gardener Ash', key: 'ashN', idle: ['The hedges are my business again. A beautiful feeling.', 'The thorns grow back. So do I.'], steps: [
   { title: 'Thorns in the Hedge', label: 'Cut thornlings', goal: { kills: ['thornling', 8, 'thornlings'] }, desc: 'Thornlings have been waking in the hedges. Ash wants eight cut down before they reach the village.',
