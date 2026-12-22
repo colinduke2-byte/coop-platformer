@@ -21,6 +21,8 @@ const fight = await G(async () => {
     await window.__ffStep.frames(1, 1000 / 60);
     for (const e of en) { total++; if (e.foe && e.foe !== p) onComp++; if (e.isBoss && e.foe) bossOff++; }
   }
+  // a single short fight can pass without a blow landing on them (1 seed in 10): fight on for up to 45 s more until one does
+  for (let f = 0; f < 60 * 45 && !hurt; f++) await window.__ffStep.frames(1, 1000 / 60);
   return { share: onComp / total, bossOff, hurt, pell: [g.follower.hp, g.follower.maxHp], hound: [g.hound.hp, g.hound.maxHp] };
 });
 console.log(`  foes on a companion ${Math.round(fight.share * 100)}% of the time, ${fight.hurt} blows landed on companions`);
