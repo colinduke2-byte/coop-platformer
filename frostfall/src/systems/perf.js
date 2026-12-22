@@ -29,11 +29,18 @@ export function installFontGuard(Phaser) {
 
 // Physics runs on the real frame time (fixedStep off) so 120 / 144 Hz screens move bodies every frame instead of every
 // other one. A long frame (a hitch, a background tab) is clamped to 50 ms so nothing can tunnel through a wall.
+// Phaser steps the bodies BEFORE the scene's update, so a key pressed this frame set a speed that was only used, and seen, a
+// whole frame later. Here the step waits until just after the scene's update: bodies and game code still take strict turns, in
+// the same order, but the frame that reads the key is the frame that shows the move.
 export function installPhysicsClamp(Phaser) {
   const World = Phaser.Physics?.Arcade?.World?.prototype;
   if (!World || World.update.__clamped) return;
-  const up = World.update;
-  World.update = function (time, delta) { return up.call(this, time, Math.min(delta, 50)); };
+  const up = World.update, post = World.postUpdate;
+  World.update = function (time, delta) { this.__time = time; this.__due = Math.min(delta, 50); };
+  World.postUpdate = function () {
+    if (this.__due > 0) { const d = this.__due; this.__due = 0; up.call(this, this.__time, d); }
+    return post.call(this);
+  };
   World.update.__clamped = true;
 }
 
