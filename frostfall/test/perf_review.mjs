@@ -71,7 +71,7 @@ const SCENES = {
   highlands_storm: { q: 'map=highlands&spawn=entry', js: `S.weather='storm';g.applyWeather();`, run: true },
   village_night: { q: 'map=village', js: 'S.time=23*60;', run: true },
   boss_crypt: { q: 'map=throne&spawn=entry', js: `const b=g.boss;if(b){g.player.setPosition(b.x,b.y+50);g.player.body.updateFromGameObject?.();}`, fight: true },
-  delve_barrow: { q: 'map=barrow0&spawn=entry', run: true },
+  delve_barrow: { q: 'map=barrow0&spawn=entry', js: "g.exits=[];for(let i=0;i<8;i++)g.addEnemy('draugr',g.player.x-30+i*9,g.player.y-40);", fight: true },
   menu_items: { q: 'map=forest&spawn=west', menu: 'ITEMS' },
   menu_map: { q: 'map=forest&spawn=west', menu: 'MAP' },
   title: { q: '', title: true },
