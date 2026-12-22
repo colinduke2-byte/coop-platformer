@@ -53,6 +53,66 @@ export function applyFpsCap(game, cap) {
   if (loop.running) { loop.sleep(); loop.wake(); }
 }
 
+// Keeping the display list in depth order. Something moves up or down every frame, so the whole list (~1,500 objects in the
+// Reach) went through a full merge sort every frame, though only a handful were out of place. An insertion pass over a nearly
+// sorted list only touches those; equal depths keep their order, exactly as Phaser's stable sort does.
+export function installQuickSort(Phaser) {
+  const DL = Phaser.GameObjects.DisplayList?.prototype;
+  if (!DL || DL.depthSort.__quick) return;
+  const orig = DL.depthSort;
+  DL.depthSort = function () {
+    if (!this.sortChildrenFlag) return;
+    const l = this.list;
+    let budget = l.length * 4 + 64;
+    for (let i = 1; i < l.length; i++) {
+      const o = l[i], d = o._depth;
+      let j = i - 1;
+      if (!(l[j]._depth > d)) continue;
+      while (j >= 0 && l[j]._depth > d) { l[j + 1] = l[j]; j--; budget--; }
+      l[j + 1] = o;
+      if (budget < 0) { orig.call(this); return; }                // badly out of order (a map just loaded): the full sort is quicker
+    }
+    this.sortChildrenFlag = false;
+  };
+  DL.depthSort.__quick = true;
+}
+
+// The box around everything a Graphics object draws, or null when that cannot be told cheaply (transforms inside).
+const PARAMS = { 0: 7, 1: 0, 2: 0, 3: 4, 4: 2, 5: 2, 6: 3, 7: 2, 8: 0, 9: 0, 10: 6, 11: 6 };       // command -> numbers after it (Phaser's graphics/Commands.js)
+export function graphicsBox(buf) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, pad = 1;
+  const add = (x, y) => { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; };
+  for (let i = 0; i < buf.length;) {
+    const op = buf[i], n = PARAMS[op];
+    if (n === undefined) return null;
+    const a = i + 1;
+    if (op === 0) { const r = Math.abs(buf[a + 2]); add(buf[a] - r, buf[a + 1] - r); add(buf[a] + r, buf[a + 1] + r); }
+    else if (op === 3) { add(buf[a], buf[a + 1]); add(buf[a] + buf[a + 2], buf[a + 1] + buf[a + 3]); }
+    else if (op === 6) pad = Math.max(pad, buf[a]);
+    else if (op !== 7) for (let k = 0; k < n; k += 2) add(buf[a + k], buf[a + k + 1]);
+    i = a + n;
+  }
+  return x0 > x1 ? null : { x0: x0 - pad, y0: y0 - pad, x1: x1 + pad, y1: y1 + pad };
+}
+// Graphics that draw the world once and never again (cairns, cracks, flooded halls) can be skipped off screen too. clear() marks
+// a redraw: only one that has stood still for a second is measured, so anything animated is always drawn.
+export function installGraphicsMark(Phaser) {
+  const G = Phaser.GameObjects.Graphics?.prototype;
+  if (!G || G.clear.__marked) return;
+  const orig = G.clear;
+  G.clear = function () { this.__still = 0; this.__box = undefined; return orig.call(this); };
+  G.clear.__marked = true;
+}
+const plain = (o) => o.scrollFactorX === 1 && o.scrollFactorY === 1 && o._scaleX === 1 && o._scaleY === 1 && o._rotation === 0;
+function graphicsOut(o, x0, y0, x1, y1) {
+  const n = o.commandBuffer.length;
+  if (o.__len !== n) { o.__len = n; o.__still = 0; o.__box = undefined; }
+  if ((o.__still = (o.__still || 0) + 1) < 60) return false;
+  if (o.__box === undefined) o.__box = plain(o) ? graphicsBox(o.commandBuffer) : null;
+  const b = o.__box;
+  return !!b && plain(o) && (b.x0 + o.x > x1 || b.y0 + o.y > y1 || b.x1 + o.x < x0 || b.y1 + o.y < y0);
+}
+
 // Off-screen culling for a scene's world-space images and sprites. Phaser only culls tilemaps; in the Hollow Reach
 // ~1,190 of ~1,210 objects are off screen at any moment and were still batched every frame. Culled objects get the
 // camera in their cameraFilter, which skips them in rendering without touching their own visible flag (so game code
@@ -67,10 +127,15 @@ export function cullScene(scene, margin = 40) {
   for (let i = 0; i < list.length; i++) {
     const o = list[i];
     const t = o.type;
-    if ((t !== 'Image' && t !== 'Sprite') || o.scrollFactorX !== 1 || o.noCull) continue;
-    const w = o.displayWidth, h = o.displayHeight;
-    const left = o.x - w * o.originX, top = o.y - h * o.originY;
-    const out = left > x1 || top > y1 || left + w < x0 || top + h < y0;
+    if (o.scrollFactorX !== 1 || o.noCull) continue;
+    let out;
+    if (t === 'Image' || t === 'Sprite') {
+      // displayWidth / displayHeight written out: two getters fewer for each of ~1,400 objects a frame
+      const f = o.frame, w = Math.abs(o._scaleX * f.realWidth), h = Math.abs(o._scaleY * f.realHeight);
+      const left = o.x - w * o.originX, top = o.y - h * o.originY;
+      out = left > x1 || top > y1 || left + w < x0 || top + h < y0;
+    } else if (t === 'Graphics') out = graphicsOut(o, x0, y0, x1, y1);
+    else continue;
     if (out) { if (o.cameraFilter !== id) o.cameraFilter = id; } else { if (o.cameraFilter === id) o.cameraFilter = 0; shown++; }
   }
   return shown;

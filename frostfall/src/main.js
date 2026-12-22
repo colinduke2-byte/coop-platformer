@@ -23,7 +23,7 @@ import { loadPack } from './data/registry.js';
 import { TIER_MOBS } from './world/worldgen.js';
 import { installErrorLog, guardGame, onCrash } from './systems/debug.js';
 import { showCrash } from './ui/crash.js';
-import { installDepthGuard, installPhysicsClamp, applyFpsCap, installFontGuard } from './systems/perf.js';
+import { installDepthGuard, installPhysicsClamp, applyFpsCap, installFontGuard, installQuickSort, installGraphicsMark } from './systems/perf.js';
 import { updateRotate, rotated } from './systems/rotate.js';
 import { applyCvd } from './systems/access.js';
 setContrast(settings.highContrast);      // high contrast lifts dim text everywhere
@@ -32,6 +32,8 @@ onCrash(showCrash);
 installDepthGuard(Phaser);
 installPhysicsClamp(Phaser);
 installFontGuard(Phaser);
+installQuickSort(Phaser);
+installGraphicsMark(Phaser);
 
 const q = new URLSearchParams(location.search);
 
