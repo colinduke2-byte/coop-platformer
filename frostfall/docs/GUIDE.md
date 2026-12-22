@@ -35,14 +35,14 @@ You start in **Hollowfrost Village**. Winter will not break, and the elder, **Si
 | E / Enter | Talk, open, read, gather, rest, pick locks. |
 | I / O / M / Esc | Pack and perks / journal / map / pause. |
 
-Keys can be rebound in **Pause > System > Controls**. A gamepad and touch controls work too.
+Keys can be rebound in **Pause > System > Controls**. A gamepad and touch controls work too. On a touch screen, up and down buttons appear while a menu or a conversation is open.
 
 ## 3. Fighting well
 
 - **Stamina is your real health bar.** Swinging, rolling and blocking all spend it. When it hits zero you are helpless. Fight in short bursts.
 - **Learn the telegraph.** Every enemy winds up before it hits. Roll sideways (not backward) just as the swing begins. A *perfect dodge* is rewarded.
 - **Block and parry.** Hold F with a shield. Raising it right before a hit parries and opens the enemy up.
-- **Use elements.** Many enemies are weak to something. Undead burn (fire); golems shatter under shock; frost-based foes shrug off frost. The bestiary (in the journal) lists weaknesses once you have met a creature. Bosses shrug off burning, bleeding, poison, roots and fear: against them, the element they are weak to matters, the extra effects do not.
+- **Use elements.** Many enemies are weak to something. Undead burn (fire); golems shatter under shock; anything shocked, bosses aside, takes 25% more damage; frost-based foes shrug off frost. The bestiary (in the journal) lists weaknesses once you have met a creature. Bosses shrug off burning, bleeding, poison, roots and fear: against them, the element they are weak to matters, the extra effects do not.
 - **New tricks to watch for.** Dew sprites heal their friends (kill them first), cutpurses steal gold and run, warchanters make their allies hit harder, sand burrowers mark the spot before they bite, hedge knights hold a shield wall.
 - **Four more spells.** Regrowth (heal over six seconds, Restoration 6), Thorn Snare (roots a group, Restoration 9), Sandstorm (scatters foes around you, Sneak 9) and Sunbeam (a column of light after a beat; a tome from the Sealed Vault or Amberwell). Cycle spells with the spell key; 4-0 and - quick-cast the first eight.
 - **Sneak first.** Sneak attacks triple your damage. Camps are far easier if you thin them quietly.
@@ -95,7 +95,7 @@ A large open land of forest, ruins, camps, dens, standing stones, hamlets, watch
 - **Hamlets** have trappers, fishers and prospectors with their own jobs.
 - **Champions** are tough elite enemies that guard good loot.
 - **Fishing, hunting and digging** (treasure maps lead you to dig spots) all give rewards.
-- **The Hollow Arena**: wave challenges for gold and trophies.
+- **The Hollow Arena**: wave challenges for gold and trophies. Your own hero can enter too; gear counts as +10 at most there.
 
 ### The nine other regions
 Three open as the story progresses (see section 6). **The Weeping Fens, the Stormcrown Highlands, the Glasswood, the Embergreen Vale and the Sunscorch can be walked to from the start**: the roads to the first three leave the Hollow Reach at its south-west, north-east and south. The Underdeep is entered by the Deep Stair in the Ashen Peaks. They are dangerous. Go when you are ready.

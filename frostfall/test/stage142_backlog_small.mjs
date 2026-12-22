@@ -20,7 +20,7 @@ await G(async () => {
 
 // ---- #4 SHOCK
 const shock = await G(async () => {
-  arena('iron_sword'); const g = gs(), St = await import('/src/systems/status.js');
+  window.arena('iron_sword'); const g = gs(), St = await import('/src/systems/status.js');
   const e = g.addEnemy('bandit', 330, 250), hit = () => { e.hp = e.maxHp = 5000; e.staggerT = 0; e.poise = 0; return e.takeHit({ dmg: 100, kx: 1, ky: 0, kb: 0, src: 'shout' }); };
   const a = hit(); St.applyStatus(e, 'shock', {}); const b = hit(); e.isBoss = true; const c = hit(); e.isBoss = false; return { a, b, c };
 });
@@ -30,7 +30,7 @@ check('SHOCK: a foe takes 25% more, a boss does not', Math.abs(shock.b / shock.a
 const duel = {};
 for (const w of ['iron_sword', 'hunting_spear', 'iron_halberd', 'iron_greatsword', 'hunting_knife', 'hand_axe', 'iron_mace']) {
   await G((w) => {
-    arena(w); const g = gs(), e = g.addEnemy('knight', 318, 250); e.cfg = { ...e.cfg, detect: 0, speed: 0, chase: 0, armored: false, shield: false }; e.hp = e.maxHp = 90000; e.duellist = true; e.noKnock = true; window.__par = 0; window.__blows = 0; window.__e = e;
+    window.arena(w); const g = gs(), e = g.addEnemy('knight', 318, 250); e.cfg = { ...e.cfg, detect: 0, speed: 0, chase: 0, armored: false, shield: false }; e.hp = e.maxHp = 90000; e.duellist = true; e.noKnock = true; window.__par = 0; window.__blows = 0; window.__e = e;
     const ot = g.fx.text; g.fx.text = function (x, y, s, ...r) { if (s === 'PARRIED') window.__par++; return ot.call(this, x, y, s, ...r); }; window.__undo = () => { g.fx.text = ot; };
   }, w);
   for (let i = 0; i < 3; i++) {
@@ -47,7 +47,7 @@ check('weapons with no third blow are never parried', ['hand_axe', 'iron_mace'].
 // ---- #7 a ground burst, dodged or parried
 const burst = await G(async () => {
   const one = (dist, how, boss = false) => {
-    arena('iron_sword', 'iron_shield'); const g = gs(), p = g.player, e = g.addEnemy('conjurer', p.x + dist, p.y); e.alerted = true; e.stun = 0; e.setState('windup', 1); if (boss) e.isBoss = true;
+    window.arena('iron_sword', 'iron_shield'); const g = gs(), p = g.player, e = g.addEnemy('conjurer', p.x + dist, p.y); e.alerted = true; e.stun = 0; e.setState('windup', 1); if (boss) e.isBoss = true;
     p.face = { x: 1, y: 0 };
     if (how === 'dodge') { p.mode = 'roll'; p.iframes = 1; p.rollStart = g.t; } else { p.blocking = true; p.blockT = 0; }
     const c = p.body.center; g.addZone(c.x + 4, c.y, 20, 0, 5, e); g.updateZones(0.01);
@@ -55,7 +55,7 @@ const burst = await G(async () => {
   };
   const out = { farDodge: one(110, 'dodge'), farParry: one(110, 'parry'), nearDodge: one(24, 'dodge'), nearParry: one(24, 'parry'), bossDodge: one(24, 'dodge', true), bossParry: one(24, 'parry', true) };
   // the burst's own effects still land
-  arena('iron_sword'); const g = gs(), p = g.player, e = g.addEnemy('conjurer', p.x + 110, p.y); e.cfg = { ...e.cfg, inflicts: [{ type: 'poison', chance: 1, t: 5, dps: 1 }] };
+  window.arena('iron_sword'); const g = gs(), p = g.player, e = g.addEnemy('conjurer', p.x + 110, p.y); e.cfg = { ...e.cfg, inflicts: [{ type: 'poison', chance: 1, t: 5, dps: 1 }] };
   const c = p.body.center; g.addZone(c.x, c.y, 20, 0, 5, e); g.updateZones(0.01); out.poison = !!p.statuses?.poison;
   return out;
 });
@@ -66,8 +66,8 @@ check('the burst still carries its own effects', burst.poison === true, JSON.str
 // ---- #9 Ragna
 const rag = await G(async () => {
   const S = window.__ff.S, { ragna } = await import('/src/data/dialogue.js'); const out = {};
-  S.follower = false; S.gold = 200; S.quests.company.status = 'inactive'; S.hearts = {}; await talk(ragna, [0]); out.first = 200 - S.gold; out.f1 = S.follower;
-  for (const st of ['active', 'ready', 'done']) { S.follower = false; S.gold = 0; S.quests.company.status = st; await talk(ragna, [0]); out[st] = S.follower && S.companion === 'ragna' && S.gold === 0; }
+  S.follower = false; S.gold = 200; S.quests.company.status = 'inactive'; S.hearts = {}; await window.talk(ragna, [0]); out.first = 200 - S.gold; out.f1 = S.follower;
+  for (const st of ['active', 'ready', 'done']) { S.follower = false; S.gold = 0; S.quests.company.status = st; await window.talk(ragna, [0]); out[st] = S.follower && S.companion === 'ragna' && S.gold === 0; }
   S.follower = false; S.quests.company.status = 'inactive'; return out;
 });
 check('Ragna costs 150 gold before her quest and nothing after', rag.first === 150 && rag.f1 && rag.active && rag.ready && rag.done, JSON.stringify(rag));
@@ -78,9 +78,9 @@ const page = await G(async () => {
   const read = async (map) => { window.__said = []; await P.Lore.prototype.interact.call({ id: 'foundry', scene: { mapId: map } }); };
   S.ngPlus = 0; delete S.flags.foundryPage; S.lore.foundry = true; out.old = C.pageRead();                    // a save from before this fix
   S.ngPlus = 1; out.ng = C.pageRead();
-  S.quests.missingpage.status = 'active'; const seals = S.inv.seal_court || 0; await talk('brannoch'); out.noSeal = (S.inv.seal_court || 0) === seals && S.quests.missingpage.status === 'active';
+  S.quests.missingpage.status = 'active'; const seals = S.inv.seal_court || 0; await window.talk('brannoch'); out.noSeal = (S.inv.seal_court || 0) === seals && S.quests.missingpage.status === 'active';
   await read('underdeep'); out.deep = C.pageRead(); await read('ashen'); out.peaks = C.pageRead();
-  await talk('brannoch'); out.seal = S.quests.missingpage.status === 'done';
+  await window.talk('brannoch'); out.seal = S.quests.missingpage.status === 'done';
   S.ngPlus = 0; S.flags = flags; S.quests.missingpage.status = 'inactive'; delete S.lore.foundry; delete S.inv.seal_court; return out;
 });
 check('New Game+ asks for the page at the foundry on the Peaks again; a first run keeps what it has read', page.old && !page.ng && page.noSeal && !page.deep && page.peaks && page.seal, JSON.stringify(page));
@@ -93,8 +93,8 @@ const pir = await G(async () => {
   Object.assign(q, { status: 'active', base: 5 }); delete q.crew;            // a quest under way in an old save: two harpooners down
   out.old = R.piratesDown(q); await kill('bandit', 'forest'); out.reach = R.piratesDown(q); await kill('wreckcrab', 'coast'); out.crab = R.piratesDown(q);
   await kill('bandit', 'coast'); await kill('reaver', 'smugglercove'); await kill('harpooner', 'coast'); out.five = R.piratesDown(q); out.text = QUESTS.channel.short(q);
-  out.mark = TARGETS.channel(q)?.map; await talk('salt_guildmaster'); out.said = window.__said[0]; out.still = q.status;
-  await kill('archer', 'coast'); out.six = R.piratesDown(q); out.told = q.told; await talk('salt_guildmaster'); out.done = q.status;
+  out.mark = TARGETS.channel(q)?.map; await window.talk('salt_guildmaster'); out.said = window.__said[0]; out.still = q.status;
+  await kill('archer', 'coast'); out.six = R.piratesDown(q); out.told = q.told; await window.talk('salt_guildmaster'); out.done = q.status;
   const seed = S.seed; out.few = []; for (const s of [1000, 8919, 1337, 42, 777, 5, 99999, 123456, 424242, 241134]) { S.seed = s; const n = M.getRegion('coast').entities.filter((e) => e.t === 'enemy' && R.PIRATES.includes(e.kind)).length; if (n < 12) out.few.push([s, n]); } S.seed = seed; M.getRegion('coast');
   return out;
 });

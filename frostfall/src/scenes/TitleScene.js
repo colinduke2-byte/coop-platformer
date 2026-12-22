@@ -6,7 +6,7 @@ import { TitleBackdrop, frostLogo } from '../art/scenery.js';
 import { keys, padActive } from '../systems/keys.js';
 import { S, resetState, startNgPlus } from '../systems/state.js';
 import { recalc } from '../systems/stats.js';
-import { anySave, loadGame, listSaves, fmtTime, slotState, deleteSave, rescueInfo, loadRescue, dropRescue, storage, tabs, SLOTS } from '../systems/save.js';
+import { anySave, loadGame, listSaves, fmtTime, slotState, deleteSave, rescueInfo, loadRescue, dropRescue, storage, tabs, takeOver, SLOTS } from '../systems/save.js';
 import { openSaveTools } from '../ui/savetools.js';
 import { overlayOpen } from '../ui/overlay.js';
 import { bus } from '../systems/bus.js';
@@ -66,7 +66,9 @@ export default class TitleScene extends Phaser.Scene {
     });
     this.cursor = txt(this, 0, top, '\u25B6', 13);
     // why saving may not work here, said up front
-    const warn = !storage.ok ? 'SAVES ARE OFF IN THIS BROWSER: USE OPTIONS > SAVES' : tabs.other ? 'OPEN IN ANOTHER TAB: THIS TAB WILL NOT SAVE' : '';
+    const other = !!storage.ok && tabs.other;
+    const warn = !storage.ok ? 'SAVES ARE OFF IN THIS BROWSER: USE OPTIONS > SAVES' : other ? 'OPEN IN ANOTHER TAB: THIS TAB WILL NOT SAVE' : '';
+    this.tabWarn = other;
     if (warn) { const w = txt(this, 0, 66, warn, 11); w.x = Math.floor((W - w.width) / 2); }
     else if (fresh && storyNudge()) { const w = txt(this, 0, 66, 'THE ARENA IS A TASTE. THE STORY STARTS HERE.', 13); w.x = Math.floor((W - w.width) / 2); }   // NP26
     const hint = txt(this, 0, 172, '', 2);           // dark text: it sits on the snow
@@ -323,6 +325,8 @@ export default class TitleScene extends Phaser.Scene {
   update(_, ms) {
     const dt = ms / 1000;
     this.t += dt;
+    if (tabs.gone) takeOver();                 // nothing is being played here, so nothing can be lost: this tab saves from now on
+    if (this.tabWarn !== (storage.ok && tabs.other) && !this.go && this.warm <= 0 && this.menuBox.visible) { this.scene.restart(); return; }
     this.snow.update(dt);
     this.backdrop.update(dt);
     this.footer();

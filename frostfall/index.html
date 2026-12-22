@@ -15,6 +15,7 @@
   <style>
     html, body { margin: 0; height: 100%; background: #0b0e1a; overflow: hidden; }
     #game { width: 100vw; height: 100vh; }
+    body.touchbar:not(.pad) #game { width: calc(100vw - 56px); margin-left: 56px; }     /* room for the up / down buttons in menus (ui/touch.js) */
     #boot { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; color: #b4c7e0; font: 14px monospace; letter-spacing: 3px; background: #0b0e1a; z-index: 5; }
     canvas { image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
     html, body, #game { touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }

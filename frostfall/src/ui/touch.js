@@ -2,6 +2,7 @@
 // Shown on touch devices (or with ?touch=1). Pure DOM, no assets.
 import { keys, padActive, touchUsed, virt, onPadChange } from '../systems/keys.js';
 import { ui } from '../systems/ui.js';
+import { W, H } from '../config.js';
 
 // positions keep clear of the notch and the home bar (safe-area insets)
 const R = (n) => `calc(${n}px + env(safe-area-inset-right))`, B = (n) => `calc(${n}px + env(safe-area-inset-bottom))`;
@@ -23,6 +24,20 @@ const RING = [
   ['BLOCK', 'KeyF', true], ['SNEAK', 'KeyC', true], ['AMMO', 'KeyV'], ['HEAVY', 'KeyU'], ['PACK', 'KeyI'], ['MAP', 'KeyM'],
 ];
 const TOP = [['||', 'Escape', `right:${R(10)};top:${TP(10)}`]];
+
+// Beside the picture when there is a bar to its left, under it when there is one below. A screen as wide as the picture (16:9) has
+// neither: the picture then moves over by ARROW + 8 while the menu is open (index.html, body.touchbar), so nothing is covered.
+const ARROW = 48;
+function placeArrows([up, down], on) {
+  const iw = window.innerWidth, ih = window.innerHeight, left = (iw - Math.min(iw, ih * W / H)) / 2, below = (ih - Math.min(ih, iw * H / W)) / 2;
+  const side = left >= ARROW + 4, under = !side && below >= ARROW + 8, bar = on && !side && !under;
+  if (document.body.classList.contains('touchbar') !== bar) { document.body.classList.toggle('touchbar', bar); window.__applyScaling?.(); }
+  if (!on) return;
+  up.style.left = under ? L(18) : side ? `max(2px, min(${L(18)}, ${left - ARROW - 2}px))` : '4px';
+  down.style.left = under ? L(18 + ARROW + 12) : up.style.left;
+  down.style.bottom = B(under ? Math.max(4, Math.min(18, below - ARROW - 4)) : 18);
+  up.style.bottom = under ? down.style.bottom : B(18 + ARROW + 12);
+}
 
 export function installTouch(force = false) {
   const q = new URLSearchParams(location.search);
@@ -48,9 +63,13 @@ export function installTouch(force = false) {
     b.addEventListener('pointerleave', up);
     root.appendChild(b);
     if (!keep) combat.push(b);
+    return b;
   };
   BUTTONS.forEach(([l, c, p, s, bg, t, k]) => mk(l, c, p, s, bg, t, k));
   TOP.forEach(([l, c, p]) => mk(l, c, p, 40, '#1c2338', false, true));
+  // UP and DOWN, only while a menu, a shop or a conversation is open: rows past the end of a list are out of a finger's reach (SC7)
+  const arrows = [mk('\u25B2', 'KeyW', '', ARROW, '#4a5c86', false, true), mk('\u25BC', 'KeyS', '', ARROW, '#4a5c86', false, true)];
+  arrows.forEach((b, i) => { b.dataset.menu = i ? 'down' : 'up'; b.style.fontSize = '18px'; });
 
   // MORE button + a two-row ring of the rarer actions
   const more = document.createElement('div');
@@ -109,7 +128,8 @@ export function installTouch(force = false) {
   const sync = () => { root.style.display = padActive() ? 'none' : ''; };
   onPadChange(sync); sync();
   // menus and conversations take taps on the picture itself: the fight buttons step aside (E and the pause button stay)
-  const modal = (on) => { for (const el of combat) el.style.visibility = on ? 'hidden' : ''; if (on) ring.style.display = 'none'; };
+  const modal = (on) => { for (const el of combat) el.style.visibility = on ? 'hidden' : ''; if (on) ring.style.display = 'none'; for (const b of arrows) { b.style.display = on ? 'flex' : 'none'; if (!on) { keys._release(virt(b.dataset.code)); b.style.opacity = '.55'; } } placeArrows(arrows, on); };
   ui.onModal(modal); modal(ui.modal);
+  window.addEventListener('resize', () => { placeArrows(arrows, ui.modal); });
   window.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch' && root.style.display === 'none') { touchUsed(); sync(); window.__updateRotate?.(); } }, true);
 }

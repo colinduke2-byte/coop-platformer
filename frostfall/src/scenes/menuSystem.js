@@ -295,7 +295,7 @@ export function systemTab(m) {
         }
         return;
       }
-      m.help = armed === 'SAVE GAME' ? `E AGAIN TO OVERWRITE THE GAME IN SLOT ${pick}` : armed === 'LOAD GAME' ? 'E AGAIN TO LOAD. UNSAVED PROGRESS IS LOST' : armed === 'QUIT TO TITLE' ? (S.quick || S.daily ? 'E AGAIN TO QUIT THIS RUN' : 'E AGAIN TO SAVE AND QUIT') : HINTS[rows[m.cursor]] || null;
+      m.help = armed === 'SAVE GAME' ? `E AGAIN TO OVERWRITE THE GAME IN SLOT ${pick}` : armed === 'LOAD GAME' ? 'E AGAIN TO LOAD. UNSAVED PROGRESS IS LOST' : armed === 'QUIT TO TITLE' ? (S.quick || S.daily ? 'E AGAIN TO QUIT THIS RUN' : tabs.other ? 'E AGAIN TO QUIT. THIS TAB IS NOT SAVED' : 'E AGAIN TO SAVE AND QUIT') : HINTS[rows[m.cursor]] || null;
       m.helpCol = armed ? 12 : null;
       panel(g, 6, T0, 128, LAYOUT.bottom - T0, 2);
       rows.slice(m.scroll, m.scroll + VISIBLE).forEach((r, k) => {
@@ -351,7 +351,7 @@ export function systemTab(m) {
       m.T(144, 31, fit(MAPS[S.map]?.name || '', 28), 13);
       // how long ago progress was last written, in a colour that says whether that is a worry
       const at = Math.max(lastSaveTime(), info?.t || 0), mins = at ? Math.floor((Date.now() - at) / 60000) : null;
-      const saveLine = S.quick ? 'ARENA RUNS ARE NOT SAVED' : S.daily ? 'DAILY ' + runScore() + '  (NOT SAVED)' : tabs.other ? 'OTHER TAB OPEN: NOT SAVING' : !storage.ok ? 'SAVING IS BLOCKED HERE' : at ? `${fmtTime(S.playtime)}  SAVED ${mins < 1 ? 'JUST NOW' : mins + ' MIN AGO'}` : `${fmtTime(S.playtime)}  NOT SAVED YET`;
+      const saveLine = S.quick ? 'ARENA RUNS ARE NOT SAVED' : S.daily ? 'DAILY ' + runScore() + '  (NOT SAVED)' : tabs.other ? (tabs.gone ? 'SAVE TO CHOOSE WHAT TO KEEP' : 'OTHER TAB OPEN: NOT SAVING') : !storage.ok ? 'SAVING IS BLOCKED HERE' : at ? `${fmtTime(S.playtime)}  SAVED ${mins < 1 ? 'JUST NOW' : mins + ' MIN AGO'}` : `${fmtTime(S.playtime)}  NOT SAVED YET`;
       m.T(144, 40, fit(saveLine, 28), !at || !storage.ok || tabs.other ? 12 : 5);
       g.fillStyle(C[3]); g.fillRect(144, 48, W - 156, 1);
       (padActive() ? padControls() : CONTROLS()).forEach(([k, v], i) => {      // controller in hand: its buttons

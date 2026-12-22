@@ -25,15 +25,40 @@ export function probeStorage() {
 }
 const get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 
-// ---- another tab with the game open: the second tab does not write saves (the last writer would win otherwise)
-export const tabs = { other: false };
+// ---- another tab with the game open: only one tab writes saves (the last writer would win otherwise).
+// other: this tab does not save. gone: the tab that did has stopped answering, so this one may take its place; only a choice of the
+// player's (features/second_tab.js) or having nothing to lose (the title screen, no newer save) makes it do so: takeOver().
+// The writing tab leaves its id in storage with its first save. A tab that finds another id there was replaced while it slept.
+export const tabs = { other: false, gone: false, later: false };
+const OWNER_KEY = 'frostfall_owner', ME = Math.random().toString(36).slice(2) + Date.now().toString(36);
+const ANSWER_MS = 2500, ASK_MS = 6000;       // a tab that is busy building a world answers late; a closing tab's 'bye' can get lost, so ask now and then
+let channel = null, asking = null, poll = 0, claimed = false;
+const claim = () => { claimed = true; try { if (localStorage.getItem(OWNER_KEY) !== ME) localStorage.setItem(OWNER_KEY, ME); } catch { /* a full or blocked storage is reported by the save itself */ } };
+const replaced = () => { const o = claimed && channel ? get(OWNER_KEY) : null; return !!o && o !== ME; };
+const setOther = () => { clearTimeout(asking); asking = null; tabs.gone = tabs.later = false; if (!tabs.other) { tabs.other = true; clearInterval(poll); poll = setInterval(askTabs, ASK_MS); bus.emit('toast', 'FROSTFALL IS OPEN IN ANOTHER TAB. THIS TAB WILL NOT SAVE', 11); } };
+// Is the saving tab still there? No answer in time: it is gone.
+export function askTabs() {
+  if (!channel || !tabs.other || tabs.gone || asking) return;
+  asking = setTimeout(() => { asking = null; if (tabs.other) { tabs.gone = true; forgetInfo(); } }, ANSWER_MS);
+  channel.postMessage('who');
+}
+// From now on this tab saves; any other tab still open stops.
+export function takeOver() { clearInterval(poll); clearTimeout(asking); asking = null; tabs.other = tabs.gone = tabs.later = false; forgetInfo(); claim(); channel?.postMessage('here'); }
 try {
-  const ch = new BroadcastChannel('frostfall');
-  ch.onmessage = (e) => {
-    if (e.data === 'hello') ch.postMessage('here');
-    else if (e.data === 'here' && !tabs.other) { tabs.other = true; bus.emit('toast', 'FROSTFALL IS OPEN IN ANOTHER TAB. THIS TAB WILL NOT SAVE', 11); }
+  channel = new BroadcastChannel('frostfall');
+  channel.onmessage = (e) => {
+    if (e.data === 'hello' || e.data === 'who') {
+      if (replaced()) setOther();
+      else if (!tabs.other) { if (claimed) claim(); channel.postMessage('here'); }
+      else if (e.data === 'hello') { tabs.gone = false; askTabs(); }       // a tab opened (or was reloaded): it may be the one that saves now
+    }
+    else if (e.data === 'here') setOther();
+    else if (e.data === 'bye') askTabs();
   };
-  ch.postMessage('hello');
+  channel.postMessage('hello');
+  window.addEventListener('pagehide', () => { if (!tabs.other) channel.postMessage('bye'); });
+  window.addEventListener('pageshow', (e) => { if (e.persisted && !tabs.other) { if (replaced()) setOther(); else channel.postMessage('here'); } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) askTabs(); });
 } catch { /* no BroadcastChannel (old browser or sandboxed frame) */ }
 
 // ---- encoding: fog strings of 0/1 become run lengths ("~" + base-36 runs, starting with a run of 0s)
@@ -123,13 +148,20 @@ export const lastSaveTime = () => lastSave.at;
 // make the next autosave write this game over another character. SAVE GAME by hand still writes the slot the menu shows.
 let home = null;
 export const homeSlot = () => home ?? settings.slot;
-onStateReset(() => { home = settings.slot; });
+// Which stored save this game grew from. Another tab may have written a newer one to the same slot since.
+let known = null;
+onStateReset(() => { home = settings.slot; known = null; });
+export const newerSave = () => { const i = saveInfo(homeSlot()); return i && !(known?.slot === homeSlot() && i.t <= known.t) ? i : null; };
 
 // auto: silent save to the current slot that keeps no position (used when changing maps).
 // quiet: silent save that keeps the position (timed autosave, tab hidden or closed).
 export function saveGame(scene, { auto = false, quiet = false, slot = auto || quiet ? homeSlot() : settings.slot } = {}) {
   if (S.quick || S.daily) return false;     // Arena Mode and the Daily Challenge never write the campaign save
-  if (tabs.other) { if (!auto && !quiet) bus.emit('toast', 'NOT SAVED: FROSTFALL IS OPEN IN ANOTHER TAB', 11); return false; }
+  if (!tabs.other && replaced()) setOther();
+  if (tabs.other) {
+    if (!auto && !quiet) { tabs.later = false; bus.emit('toast', tabs.gone ? 'NOT SAVED YET: FIRST CHOOSE WHICH GAME TO KEEP' : 'NOT SAVED: FROSTFALL IS OPEN IN ANOTHER TAB', 11); }
+    askTabs(); return false;
+  }
   try {
     if (auto) { S.x = S.y = null; S.bossState = null; }
     else if (scene?.player) { S.x = Math.round(scene.player.x); S.y = Math.round(scene.player.y); }
@@ -149,11 +181,12 @@ export function saveGame(scene, { auto = false, quiet = false, slot = auto || qu
         } else if (!get(badFor(slot))) localStorage.setItem(badFor(slot), prev);   // keep the damaged file for a bug report
       } catch { /* the backup is a bonus: never let it block the real save */ }
     }
+    claim();
     const out = serialise();
     localStorage.setItem(keyFor(slot), out);
     if (get(keyFor(slot))?.length !== out.length) throw new Error('verify');
     infoCache.delete(slot);
-    lastSave.at = Date.now(); home = slot;
+    lastSave.at = Date.now(); home = slot; known = { slot, t: lastSave.at };
     bus.emit('saved', { quiet: auto || quiet });
     if (!persistAsked) { persistAsked = true; try { navigator.storage?.persist?.(); } catch { /* optional */ } }
     if (!auto && !quiet) { bus.emit('toast', slot > 1 || settings.slot > 1 ? `GAME SAVED (SLOT ${slot})` : 'GAME SAVED', 15); sfx.play('save'); }
@@ -187,7 +220,7 @@ export function loadGame(slot = settings.slot) {
     if ((d.v || 2) > SAVE_VERSION) { bus.emit('toast', 'THIS SAVE IS FROM A NEWER VERSION. RELOAD THE PAGE', 11); return false; }
     try {
       loadData(d);
-      settings.slot = slot; saveSettings(); home = slot;
+      settings.slot = slot; saveSettings(); home = slot; known = { slot, t: d.t || 0 };
       if (recovered) bus.emit('toast', 'SAVE RECOVERED FROM BACKUP', 13);
       return true;
     } catch (e) {
@@ -215,7 +248,7 @@ export function rescueInfo() {
 }
 export function loadRescue() {
   const raw = get(RESCUE_KEY); if (!raw) return false;
-  try { const d = JSON.parse(raw); if (!validate(d)) return false; loadData(d); if (d.slot >= 1 && d.slot <= SLOTS) { settings.slot = d.slot; saveSettings(); home = d.slot; } localStorage.removeItem(RESCUE_KEY); return true; } catch { return false; }
+  try { const d = JSON.parse(raw); if (!validate(d)) return false; loadData(d); if (d.slot >= 1 && d.slot <= SLOTS) { settings.slot = d.slot; saveSettings(); home = d.slot; known = { slot: d.slot, t: d.t || 0 }; } localStorage.removeItem(RESCUE_KEY); return true; } catch { return false; }
 }
 export function dropRescue() { try { localStorage.removeItem(RESCUE_KEY); } catch { /* ignore */ } }
 

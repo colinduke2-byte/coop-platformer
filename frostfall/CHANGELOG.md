@@ -3,6 +3,22 @@
 The first version (stages 1-8) was the core game: village, forest and crypt, melee / bow / magic / shout,
 skills, inventory, 3 NPCs, 2 quests, one boss, save/load, sound. This list covers everything added on top of it.
 
+## Review backlog
+Thirteen findings of the code review that needed a decision.
+- **Touch menus:** up and down buttons show while a menu, shop or conversation is open (none before), so long lists can be reached. They sit beside or under the picture; on a 16:9 screen the picture moves over while the menu is open.
+- **Second tab:** a second tab never saved again, even with the first one closed -> it notices within about 10 seconds and asks: load the newer save, keep this game and save over it (the other becomes the backup), or decide later. With nothing newer to lose it just saves again. A tab that was replaced while asleep stops saving.
+- **Clear the Channel:** counts harpooners only -> any pirate on the coast (harpooners, bandits, archers, chiefs, fencers, reavers), still 6. Quests under way keep their count.
+- **The Vale's dew sprites** come back while the quest still needs them.
+- **Shock:** 0% -> 25% more damage taken by enemies; bosses are not affected.
+- **Duellist elites:** parry the third blow of daggers only -> of any weapon that has one. Heavy attacks, axes, maces and hammers are still never parried.
+- **Ground bursts:** dodging or parrying one stunned its caster at any distance -> only within 45 px, and never a boss. You still get your own reward for it.
+- **Town stock:** 2 -> all merchants have daily wares; the other twelve and the hamlets share one list. Strong gear waits for the story.
+- **Light gear:** "CHEAPER, QUICKER" -> "SWINGS COST 15% LESS" on weapons, "+4% SPEED" on armour and helmets. Bows no longer roll it; they can roll "of Plenty" (10 to 15% more gold) instead.
+- **Ragna:** 150 gold every time -> free once you have taken up her quest.
+- **New Game+:** the Court's seal needs the foundry page read again in each run.
+- **Lost items:** Cormac in Saltmarket sells the Harbour Crossbow (1100 gold); Bone Sentinels in the Old Kingdom drop the Nordic Greatsword (8%). The Hound Whistle, which did nothing, is gone.
+- **Arena setup** says that your gear counts as +10 at most.
+
 ## Full code review
 Five reviewers read all of the code; about 80 problems were fixed. What needs a decision is in `docs/REVIEW_BACKLOG.md`.
 - **Saves:** autosaves always go to the slot you are playing, whatever the SLOT row shows; saving over another character asks first; an imported save loads at once; a rescued game goes back to its own slot; random gear you no longer own is no longer kept in the save.
