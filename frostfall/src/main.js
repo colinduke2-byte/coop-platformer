@@ -79,7 +79,9 @@ export function applyScaling() {
   sc.autoCenter = Phaser.Scale.CENTER_BOTH;
   if (settings.intScale) {
     const [vw, vh] = rotated() ? [window.innerHeight, window.innerWidth] : [window.innerWidth, window.innerHeight];
-    const z = Math.max(1, Math.floor(Math.min(vw / W, vh / H)));
+    // whole numbers of the screen's own pixels: a CSS pixel is 1.25 or 1.5 of them with Windows scaling, 2 on a MacBook
+    const dpr = window.devicePixelRatio || 1;
+    const z = Math.max(1, Math.floor(Math.min(vw / W, vh / H) * dpr + 1e-6)) / dpr;
     sc.setGameSize(W, H);
     sc.scaleMode = Phaser.Scale.NONE;
     sc.setZoom(z);
