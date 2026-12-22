@@ -23,7 +23,7 @@ import { loadPack } from './data/registry.js';
 import { TIER_MOBS } from './world/worldgen.js';
 import { installErrorLog, guardGame, onCrash } from './systems/debug.js';
 import { showCrash } from './ui/crash.js';
-import { installDepthGuard, installPhysicsClamp, applyFpsCap, installFontGuard } from './systems/perf.js';
+import { installDepthGuard, installPhysicsClamp, applyFpsCap, installFontGuard, installFrameLimiter, installQuickSort, installGraphicsMark } from './systems/perf.js';
 import { updateRotate, rotated } from './systems/rotate.js';
 import { applyCvd } from './systems/access.js';
 setContrast(settings.highContrast);      // high contrast lifts dim text everywhere
@@ -32,6 +32,9 @@ onCrash(showCrash);
 installDepthGuard(Phaser);
 installPhysicsClamp(Phaser);
 installFontGuard(Phaser);
+installFrameLimiter(Phaser);
+installQuickSort(Phaser);
+installGraphicsMark(Phaser);
 
 const q = new URLSearchParams(location.search);
 
@@ -76,7 +79,9 @@ export function applyScaling() {
   sc.autoCenter = Phaser.Scale.CENTER_BOTH;
   if (settings.intScale) {
     const [vw, vh] = rotated() ? [window.innerHeight, window.innerWidth] : [window.innerWidth, window.innerHeight];
-    const z = Math.max(1, Math.floor(Math.min(vw / W, vh / H)));
+    // whole numbers of the screen's own pixels: a CSS pixel is 1.25 or 1.5 of them with Windows scaling, 2 on a MacBook
+    const dpr = window.devicePixelRatio || 1;
+    const z = Math.max(1, Math.floor(Math.min(vw / W, vh / H) * dpr + 1e-6)) / dpr;
     sc.setGameSize(W, H);
     sc.scaleMode = Phaser.Scale.NONE;
     sc.setZoom(z);

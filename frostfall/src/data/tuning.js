@@ -513,3 +513,8 @@ TUNE.companion = {
 
 // ---- review backlog (stage142)
 TUNE.burst = { reach: 45 };     // px: dodging or parrying a ground burst stuns its caster only this close (a slam lands within ~40)
+
+// ---- performance review: the camera's follow (features/steady_view.js)
+TUNE.steadyView = {
+  follow: 0.14,      // share of the distance to the hero the camera covers per 1/60 s (the old Phaser follow's number)
+};

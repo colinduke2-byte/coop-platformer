@@ -137,8 +137,8 @@ const CORE = [
   ['music', (sc, dt) => sc.updateMusic(dt)],
   ['fx', (sc, dt) => sc.fx.update(dt)],
   ['snow', (sc, dt) => sc.snow?.update(dt)],
-  ['lighting', (sc, dt) => sc.updateLighting(dt)],
-  ['bars', (sc) => sc.drawBars()],
+  ['lighting', (sc) => { sc.lightsDue = true; }],          // both are drawn after the bodies have moved: features/steady_view.js
+  ['bars', (sc) => { sc.barsDue = true; }],
   ['death', (sc, dt) => {
     if (sc.deadT > 0) {
       sc.deadT += dt;

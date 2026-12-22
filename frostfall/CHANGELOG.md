@@ -3,6 +3,14 @@
 The first version (stages 1-8) was the core game: village, forest and crypt, melee / bow / magic / shout,
 skills, inventory, 3 NPCs, 2 quests, one boss, save/load, sound. This list covers everything added on top of it.
 
+## Performance review
+How much better the game can run, and what was changed: `docs/PERFORMANCE_REVIEW.md`. Nothing was simplified to get there.
+- **Quicker controls:** a key, pad or touch press moves the hero on the 1st picture after it, not the 2nd (16.7 ms sooner at 60 Hz, 8.3 ms at 120 Hz).
+- **Steady picture:** the hero trembled by a pixel 32 to 42 times a second while running; now never. Shadows, held items, health bars and lights stay with their owners.
+- **Less work:** a Reach run takes 2.3 -> 1.6 ms a picture, a blizzard 2.3 -> 1.4, the open map 2.1 -> 1.4.
+- **FRAME RATE 60 and 30** draw 60 and 30 even pictures a second (they drew about 42 and 22 on a 60 Hz screen).
+- **PIXEL SCALE: INTEGER** counts the screen's real pixels, so it is even at 150% Windows scaling and one size larger on a MacBook.
+
 ## Review backlog
 Thirteen findings of the code review that needed a decision.
 - **Touch menus:** up and down buttons show while a menu, shop or conversation is open (none before), so long lists can be reached. They sit beside or under the picture; on a 16:9 screen the picture moves over while the menu is open.
