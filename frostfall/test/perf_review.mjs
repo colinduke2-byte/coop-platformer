@@ -123,15 +123,16 @@ async function motion(page, hz) {
     g.physics.world.colliders.getActive().forEach((c) => { c.active = false; }); g.physics.world.staticTree.clear();
     for (const row of g.layer.layer.data) for (const t of row) t?.resetCollision(false);
     const at = (o) => [Math.floor(o.x) - Math.floor(cam.scrollX), Math.floor(o.y) - Math.floor(cam.scrollY)];      // as Phaser's roundPixels draws them
-    const sc0 = S.sp;
+    const sc0 = S.sp; let lit = [0, 0]; const ul = g.updateLighting; g.updateLighting = function (dt) { const v = this.cameras.main.worldView; lit = [v.x, v.y]; return ul.call(this, dt); };
     for (const [name, ks] of Object.entries({ right: ['KeyD'], left: ['KeyA'], down: ['KeyS'], diag: ['KeyD', 'KeyS'] })) {
       p.setPosition(g.worldW / 2, g.worldH / 2); p.body.reset(p.x, p.y); cam.centerOn(p.x, p.y);
       await step(hz, dt); S.sp = sc0;
       let lag = null; const x0 = p.x, y0 = p.y;
       ks.forEach((k) => keys._press(k));
       await step(Math.round(hz * 1.5), dt, null, (i) => { if (lag === null && Math.hypot(p.x - x0, p.y - y0) > 0.001) lag = i + 1; });
-      const hero = [], shad = [], camd = []; let pc = [Math.floor(cam.scrollX), Math.floor(cam.scrollY)];
+      const hero = [], shad = [], camd = []; let lampsOff = 0; let pc = [Math.floor(cam.scrollX), Math.floor(cam.scrollY)];
       await step(hz * 2, dt, null, () => {
+        if (lit[0] !== Math.floor(cam.scrollX) || lit[1] !== Math.floor(cam.scrollY)) lampsOff++;
         const a = at(p), s = at(p.shadow), c = [Math.floor(cam.scrollX), Math.floor(cam.scrollY)];
         hero.push(a); shad.push([s[0] - a[0], s[1] - a[1]]); camd.push(Math.hypot(c[0] - pc[0], c[1] - pc[1])); pc = c;
       });
@@ -139,7 +140,7 @@ async function motion(page, hz) {
       const jumps = (l) => l.reduce((n, v, i) => n + (i && (v[0] !== l[i - 1][0] || v[1] !== l[i - 1][1]) ? 1 : 0), 0) / 2;
       const rest = await (async () => { await step(hz * 2, dt); return at(p); })();
       const m = camd.reduce((x, y) => x + y, 0) / camd.length;
-      out[name] = { lag, heroJumps: jumps(hero), shadowJumps: jumps(shad), camUneven: Math.sqrt(camd.reduce((x, y) => x + (y - m) ** 2, 0) / camd.length), heroAt: hero[hero.length - 1], rest };
+      out[name] = { lag, heroJumps: jumps(hero), shadowJumps: jumps(shad), camUneven: Math.sqrt(camd.reduce((x, y) => x + (y - m) ** 2, 0) / camd.length), lampsOff: lampsOff / 2, heroAt: hero[hero.length - 1], rest };
     }
     return out;
   }, hz);
@@ -191,7 +192,7 @@ if (mode === 'cost') {
   for (const hz of opt('hz', '60,144').split(',').map(Number)) for (let i = 0; i < sites.length; i++) {
     const page = await openPage(browser, sites[i].url, 'scene=game&map=forest&spawn=west');
     const m = await motion(page, hz); await page.close();
-    for (const [d, r] of Object.entries(m)) console.log(`${hz} Hz ${names[i]} ${d.padEnd(6)} first move after ${r.lag} frame(s) | hero jumps ${r.heroJumps}/s | shadow slips ${r.shadowJumps}/s | camera step spread ${f2(r.camUneven)} px | hero at ${r.heroAt} moving, ${r.rest} at rest`);
+    for (const [d, r] of Object.entries(m)) console.log(`${hz} Hz ${names[i]} ${d.padEnd(6)} first move after ${r.lag} frame(s) | hero jumps ${r.heroJumps}/s | shadow slips ${r.shadowJumps}/s | light holes off their lamps in ${r.lampsOff} of ${hz} pictures/s | camera step spread ${f2(r.camUneven)} px | hero at ${r.heroAt} moving, ${r.rest} at rest`);
   }
 }
 await browser.close(); sites.forEach((s) => s.close());
