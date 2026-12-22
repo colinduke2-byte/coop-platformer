@@ -510,3 +510,8 @@ TUNE.companion = {
   hound: { hp: 0.7, reach: 4, wind: 0.24, dash: 180, back: 160, backPx: 28, cd: 0.9, speed: 106, stun: 0.15, kb: 50 },
   ragna: { hp: 0.7, dmg: 8, cd: 1.3, keep: 70, near: 40, speed: 64, arrow: 220, lineClear: 12 },
 };
+
+// ---- performance review: the camera's follow (features/steady_view.js)
+TUNE.steadyView = {
+  follow: 0.14,      // share of the distance to the hero the camera covers per 1/60 s (the old Phaser follow's number)
+};
