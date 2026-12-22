@@ -44,6 +44,33 @@ export function installPhysicsClamp(Phaser) {
   World.update.__clamped = true;
 }
 
+// Phaser's own frame limiter drops whatever time is left over at each picture, and compares against exactly 1000 / cap: a
+// 60 FPS cap on a 60 Hz screen drew about 40 pictures a second, unevenly, and 48 on a 120 or 144 Hz one. Here a cap that
+// divides the screen's rate draws every 1st, 2nd, 3rd... refresh exactly, and any other cap keeps the leftover time.
+export function installFrameLimiter(Phaser) {
+  const TS = Phaser.Core?.TimeStep?.prototype;
+  if (!TS || TS.stepLimitFPS.__even) return;
+  TS.stepLimitFPS = function (time) {
+    this.now = time;
+    const raw = this.rawDelta = Math.max(0, time - this.lastTime), d = this.smoothStep ? this.smoothDelta(raw) : raw;
+    this.time += raw;
+    this.delta += d;                                             // time since the last picture: what the game is told
+    if (time >= this.nextFpsUpdate) this.updateFPS(time);
+    const L = this._limitRate, n = L / (d || 1), whole = Math.round(n);
+    this.__n = (this.__n || 0) + 1; this.__acc = (this.__acc || 0) + d;
+    const due = whole >= 1 && Math.abs(n - whole) < 0.03 * whole ? this.__n >= whole : n < 1 || this.__acc >= L - d / 2;
+    if (due) {
+      this.framesThisSecond++;
+      this.__n = 0; this.__acc = Math.abs(this.__acc - L) < L ? this.__acc - L : 0;
+      this.callback(time, this.delta);
+      this.delta = 0;
+    }
+    this.lastTime = time;
+    this.frame++;
+  };
+  TS.stepLimitFPS.__even = true;
+}
+
 // Frame-rate cap from settings (0 = match the screen). Changing it restarts the frame loop with the new pacing.
 export function applyFpsCap(game, cap) {
   const loop = game.loop;
