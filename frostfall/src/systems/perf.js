@@ -36,7 +36,12 @@ export function installPhysicsClamp(Phaser) {
   const World = Phaser.Physics?.Arcade?.World?.prototype;
   if (!World || World.update.__clamped) return;
   const up = World.update, post = World.postUpdate;
-  World.update = function (time, delta) { this.__time = time; this.__due = Math.min(delta, 50); };
+  World.update = function (time, delta) {
+    this.__time = time; this.__due = Math.min(delta, 50);
+    // whoever was put somewhere else since the last step (a door, a journey, a push out of a wall): the scene's update must find
+    // the body where the sprite is, as it did when the step came first. Else the way-out-of-walls check reads the old spot.
+    if (!this.isPaused) this.bodies.iterate((b) => { if (b.enable && b.gameObject) b.updateFromGameObject(); });
+  };
   World.postUpdate = function () {
     if (this.__due > 0) { const d = this.__due; this.__due = 0; up.call(this, this.__time, d); }
     return post.call(this);
